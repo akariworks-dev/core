@@ -1,0 +1,8 @@
+{
+  "name": "akariworks-core",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix packages/single-flight --ignore-scripts",
+    "check": "npm run check --prefix packages/single-flight"
+  }
+}
