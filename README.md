@@ -10,6 +10,12 @@ When a page header and a profile panel load the same user at once, one request i
 npm install @akariworks/single-flight
 ```
 
+Alternatively, install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.0).
+
+```sh
+npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.0/akariworks-single-flight-0.1.0.tgz
+```
+
 ```ts
 import { createSingleFlight } from '@akariworks/single-flight'
 
