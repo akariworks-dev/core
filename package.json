@@ -4,7 +4,6 @@
   "scripts": {
     "setup": "npm ci --prefix packages/single-flight --ignore-scripts",
     "check": "npm run check --prefix packages/single-flight && node scripts/check-package.mjs",
-    "site": "npm run build --prefix packages/single-flight && node scripts/site.mjs",
     "version:single-flight": "npm version --prefix packages/single-flight --no-git-tag-version"
   }
 }

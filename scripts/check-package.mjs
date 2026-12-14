@@ -12,8 +12,8 @@ assert.equal(manifest.license, 'MIT')
 assert.equal(read('LICENSE'), read(join(dir, 'LICENSE')))
 assert.equal(manifest.version, JSON.parse(read(join(dir, 'package-lock.json'))).version)
 assert.ok(read(join(dir, 'CHANGELOG.md')).includes('\n## ' + manifest.version + '\n'))
-const html = read(join(dir, 'index.html'))
-assert.ok(html.includes('· v' + manifest.version + '<'))
+assert.equal(manifest.homepage, 'https://akariworks.dev/core/single-flight/')
+for (const path of ['README.md', join(dir, 'README.md')]) assert.ok(read(path).includes(manifest.homepage))
 for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies']) {
   assert.equal(manifest[field], undefined, 'Unexpected ' + field)
 }
@@ -53,7 +53,7 @@ for (const file of types) {
 const examples = [
   ...[read('README.md'), read(join(installed, 'README.md'))].flatMap(md =>
     Array.from(md.matchAll(/```ts\n([\s\S]*?)```/g), match => match[1])),
-  ...Array.from(html.matchAll(/<pre[^>]*>(import [\s\S]*?)<\/pre>/g), match => match[1].replace(/<\/?em>/g, '')),
+  ...['quick-start', 'cancel'].map(name => read(join(dir, 'examples', name + '.ts'))),
 ].map((code, index) => {
   const file = 'example-' + index + '.mts'
   writeFileSync(join(consumer, file), code)

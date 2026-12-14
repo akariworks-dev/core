@@ -1,6 +1,6 @@
 ![Akariworks Core](assets/core.svg)
 
-[Documentation](https://akariworks-dev.github.io/core/) · [API](packages/single-flight/README.md) · [Changelog](packages/single-flight/CHANGELOG.md) · [MIT](LICENSE)
+[Documentation](https://akariworks.dev/core/single-flight/) · [API](packages/single-flight/README.md) · [Changelog](packages/single-flight/CHANGELOG.md) · [MIT](LICENSE)
 
 ## SingleFlight
 

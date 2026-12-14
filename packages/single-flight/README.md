@@ -1,6 +1,6 @@
 # SingleFlight
 
-[Interactive guide](https://akariworks-dev.github.io/core/) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/single-flight) · MIT
+[Interactive guide](https://akariworks.dev/core/single-flight/) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/single-flight) · MIT
 
 Share one pending operation per key in a single instance. Runs on ES2022 in Node.js 24 and modern browsers.
 
