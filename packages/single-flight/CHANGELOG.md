@@ -1,5 +1,12 @@
 # SingleFlight
 
+## 0.1.0
+
+- Share one pending operation per key. A settled operation releases its key on success or failure.
+- Import the abortable entry for independent cancellation. Forward its shared signal to stop the transport when the last caller leaves.
+- Ship ES2022 modules and TypeScript declarations with no runtime dependencies.
+- The API matches 0.1.0-rc.3. Users of earlier candidates can follow the migration note below.
+
 ## 0.1.0-rc.3 (unpublished)
 
 - Breaking change from RC2. The abortable factory rejects extra arguments. Remove the second argument `{ defaultKey: 1 }` and use a wrapper such as `const load = (page = 1, signal?: AbortSignal) => pages.run(page, signal)`. Annotate the bound operation's key as `number` if previously inferred from the option. Pass the resolved key to `pages.getSignal(1)`.

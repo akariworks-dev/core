@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="description" content="Share pending promises by key and cancel callers independently. Try SingleFlight for JavaScript and TypeScript.">
 <title>SingleFlight · Share pending work by key</title>
 <style>
 *{box-sizing:border-box}
@@ -17,7 +17,7 @@ a,small{color:var(--green)}a{text-underline-offset:4px}nav{font-size:15px}
 h1,h2{letter-spacing:-.055em;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(42px,5vw,68px);margin:18px 0}h1 span{color:var(--green)}
 h2{font-size:clamp(28px,4vw,36px);margin:0 0 20px}
-p{max-width:65ch}section{border-top:1px solid var(--line);padding:40px 0}
+p{max-width:65ch}dt{overflow-wrap:anywhere}dd{margin:4px 0 18px;overflow-wrap:anywhere}section{border-top:1px solid var(--line);padding:40px 0}
 article{max-width:800px;margin:auto}
 pre,figure{background:var(--ink);color:#f3fff0;padding:24px;border-radius:16px;margin:16px 0;overflow:auto}
 em,output{color:var(--lime);font-style:normal}
@@ -30,10 +30,10 @@ footer{border:0;border-top:1px solid var(--line);margin-top:24px}
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:20px;padding:36px 0}figure{max-width:520px}pre,figure{padding:16px}button{padding:9px 10px}nav{gap:14px}}
 </style>
 <header><b class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#122a29"/><path d="M6 8 C16 8 12 16 24 16 M6 16H26 M6 24 C16 24 12 16 24 16" stroke="#c0fa84" fill="none" stroke-width="2.4"/></svg>SingleFlight</b>
-<nav><a href="#start">Quick start</a><a href="#cancel">Cancellation</a><a href="#keys">Keys</a></nav></header>
+<nav><a href="#start">Quick start</a><a href="#cancel">Cancellation</a><a href="#keys">Keys</a><a href="#api">API</a></nav></header>
 <main>
 <div class="hero">
-<div><small>0.1.0-rc.3 · Source preview</small>
+<div><small>Akariworks Core · v0.1.0</small>
 <h1>Many callers.<br><span>One operation.</span></h1>
 <p>When several views request the same data at once, SingleFlight shares the pending work. Once it settles, the next call starts fresh.</p>
 <small>ES2022 · TypeScript · Zero runtime dependencies</small></div>
@@ -51,8 +51,8 @@ footer{border:0;border-top:1px solid var(--line);margin-top:24px}
 </div>
 <article>
 <section id="start">
-<h2>Try the local archive</h2>
-<pre tabindex="0">npm install ./akariworks-single-flight-0.1.0-rc.3.tgz</pre>
+<h2>Quick start</h2>
+<pre tabindex="0">npm install @akariworks/single-flight</pre>
 <pre tabindex="0">import { createSingleFlight } from <em>'@akariworks/single-flight'</em>
 
 const users = createSingleFlight(async (id: number) => ({ id }))
@@ -82,9 +82,22 @@ console.log(await Promise.allSettled([closed, open]))</pre>
 <p>Keys use Map equality. Objects match by reference. Include every input affecting the result or access rights, or create a separate instance per user. Only the first operation runs. It starts in a microtask.</p>
 <p>A failure releases the key. A pending operation can hold it indefinitely. Set deadlines in your operation and avoid awaiting a flight from itself.</p>
 </section>
+<section id="api">
+<h2>API reference</h2>
+<p>Each factory creates an independent instance. TypeScript infers the key and the resolved value from the function you pass in.</p>
+<dl>
+<dt><strong>createSingleFlight(operation)</strong></dt>
+<dd>Call <code>run(key)</code> or <code>run()</code> for a function with no arguments. A thrown error rejects the shared promise. The key is available again before callers resume.</dd>
+<dt><strong>createAbortableSingleFlight(operation)</strong></dt>
+<dd>Use <code>run(key, signal?)</code> and inspect the shared signal with <code>getSignal(key)</code>. Each caller receives a separate promise. An already aborted signal rejects with its reason and starts no work.</dd>
+<dt><strong>Supplying work at call time</strong></dt>
+<dd>Omit the operation when creating the instance. Use <code>run(key, operation)</code> or the abortable form <code>run(key, start, signal?)</code>. Only the first callback for a pending key runs.</dd>
+</dl>
+<p><a href="https://github.com/akariworks-dev/core/tree/main/packages/single-flight">Read the full API guide and TypeScript examples</a></p>
+</section>
 </article>
 </main>
-<footer><b>SingleFlight</b><small>Release candidate · Local installation only</small><a href="#">Back to top ↑</a></footer>
+<footer><b>SingleFlight</b><small>MIT · Akariworks Core</small><a href="https://github.com/akariworks-dev/core">GitHub</a><a href="#">Back to top ↑</a></footer>
 <script type="module">
 import { createSingleFlight } from './dist/index.js'
 

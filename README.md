@@ -1,33 +1,43 @@
-# Akariworks Core
+![Akariworks Core](assets/core.svg)
 
-[SingleFlight](packages/single-flight/README.md) shares pending work by key. When two views request the same profile at once, both receive the same promise. A later request starts fresh once the first one settles.
+[Documentation](https://akariworks-dev.github.io/core/) · [API](packages/single-flight/README.md) · [Changelog](packages/single-flight/CHANGELOG.md) · [MIT](LICENSE)
+
+## SingleFlight
+
+When a page header and a profile panel load the same user at once, one request is enough. SingleFlight shares the pending promise by key. After success or failure, the next call starts fresh.
+
+```sh
+npm install @akariworks/single-flight
+```
 
 ```ts
 import { createSingleFlight } from '@akariworks/single-flight'
 
 const profiles = createSingleFlight(async (id: number) => ({ id }))
-const first = profiles.run(42)
-const second = profiles.run(42)
+const header = profiles.run(42)
+const panel = profiles.run(42)
 
-console.log(first === second) // true
-await first
-console.log(first === profiles.run(42)) // false
+console.log(header === panel) // true
+await header
+console.log(header === profiles.run(42)) // false
 ```
 
-Include all inputs affecting access in your key or create an instance per user. For callers that need to leave independently, see [independent cancellation](packages/single-flight/README.md#independent-cancellation).
+Each instance owns its pending work. Include every input affecting access in your key or create an instance per user. Object keys match by reference.
 
-## Try the release candidate
+| When you need | Import |
+| --- | --- |
+| The same pending promise for every caller | `createSingleFlight` from `@akariworks/single-flight` |
+| [Independent cancellation](packages/single-flight/README.md#independent-cancellation) with a shared transport signal | `createAbortableSingleFlight` from `@akariworks/single-flight/abortable` |
 
-Version 0.1.0-rc.3 is a source preview. The package is unpublished. No open-source license has been granted.
+Both entries are ES2022 modules with TypeScript declarations and zero runtime dependencies. SingleFlight runs within one JavaScript instance. It does not cache completed results or coordinate separate processes.
 
-From a checkout with Node.js 24 and npm, run the following commands.
+## Development
+
+Use Node.js 24 and npm. From the repository root, run the following commands.
 
 ```sh
 npm run setup
 npm run check
-npm pack ./packages/single-flight
 ```
 
-In a separate project, install the resulting local archive with `npm install /path/to/akariworks-single-flight-0.1.0-rc.3.tgz`.
-
-[API guide](packages/single-flight/README.md) · [Changes](packages/single-flight/CHANGELOG.md) · [Tests](packages/single-flight/test)
+The checks lint the source, verify types, run behavior tests and exercise the packed library in an isolated project. Each package has its own version and [release tag](RELEASING.md).

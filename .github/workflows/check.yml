@@ -19,4 +19,23 @@ jobs:
           node-version: 24
       - run: npm run setup
       - run: npm run check
-      - run: npm pack ./packages/single-flight --dry-run
+      - if: github.event_name == 'push'
+        run: npm run site
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  docs:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

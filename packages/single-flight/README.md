@@ -1,6 +1,12 @@
 # SingleFlight
 
+[Interactive guide](https://akariworks-dev.github.io/core/) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/single-flight) · MIT
+
 Share one pending operation per key in a single instance. Runs on ES2022 in Node.js 24 and modern browsers.
+
+```sh
+npm install @akariworks/single-flight
+```
 
 ```ts
 import { createSingleFlight } from '@akariworks/single-flight'
@@ -36,7 +42,7 @@ Use the wrapper when a callback source passes extra arguments, such as a browser
 
 If different callers supply the work, use `createSingleFlight<Key, Value>()` and `run(key, operation)`. Specify one result type per instance because a caller can join an earlier operation. Without a result type or a bound operation TypeScript can only promise `unknown`.
 
-The package exports `SingleFlight<Key, Value>` and `BoundSingleFlight<Args, Value>`. Run `npm ci` and `npm run check` here with Node.js 24.
+The package exports `SingleFlight<Key, Value>` and `BoundSingleFlight<Args, Value>`.
 
 ## Independent cancellation
 
