@@ -1,6 +1,6 @@
 [![AKARI Works — SingleFlight, part of Core](https://raw.githubusercontent.com/akariworks-dev/core/main/assets/single-flight.svg)](https://akariworks.dev/core/single-flight/)
 
-[Core](https://akariworks.dev/core/) · [Interactive guide](https://akariworks.dev/core/single-flight/) · [API reference](https://akariworks.dev/core/single-flight/#api) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/single-flight) · [MIT](https://github.com/akariworks-dev/core/blob/main/LICENSE)
+[Core](https://akariworks.dev/core/) · [Interactive guide](https://akariworks.dev/core/single-flight/) · [API reference](https://akariworks.dev/core/single-flight/#api) · [AI & Agents](https://akariworks.dev/ai/#singleflight-integration) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/single-flight) · [MIT](https://github.com/akariworks-dev/core/blob/main/LICENSE)
 
 Share one pending operation per key in a single instance. Runs on ES2022 in Node.js 24 and modern browsers.
 
