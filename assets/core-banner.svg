@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="name">
+<title id="name">AKARI Works — Core</title>
+<rect width="1200" height="340" rx="18" fill="#fff5e5"/>
+<path fill="#ffca21" d="M0 18Q0 0 18 0V340Q0 340 0 322Z"/>
+<g transform="translate(80 58) scale(.134)"><path fill-rule="evenodd" fill="#ED300B" transform="scale(.36)" d="M344 0 344,284.508 416.995,242.364 524,304.144 524,416.144 590,454.249 656,416.144V0Z M1000 538.542 704,367.646 704,451.933 596.995,513.713 500,457.713 434,495.818 434,572.028 742.256 750H1000Z M0 750H257.744 L452,637.846 379.005,595.703 379.005,472.144 476,416.144 476,339.933 410,301.828 0 538.542Z"/><path fill-rule="evenodd" fill="#100F0E" transform="translate(412 30)" d="M0 210 97 0H190L262 144V0H340V71L407 0H497L413 93L475 165L545 0H638L712 144V0H846C898 0 931 25 931 70C931 103 914 123 884 135L937 210V0H1016V210H846L789 140V210H655L641 178H555L541 210H403L340 134V210H202L189 178H100L86 210Z M117 131H171L144 70Z M571 131H625L598 70Z M786 55H833C861 55 861 87 833 87H786Z"/></g>
+
+<g fill="#100f0e"><g transform="translate(78 250) scale(0.14 -0.14)" stroke="#100f0e" stroke-width="49" stroke-linejoin="round"><path transform="translate(0 0)" d="M364 -16Q269 -16 197 28.5Q125 73 85 156Q45 239 45 354Q45 469 85 552.5Q125 636 197 681Q269 726 364 726Q493 726 564 661Q635 596 657 484L566 478Q551 554 502 598Q453 642 364 642Q296 642 244.5 607.5Q193 573 164 508.5Q135 444 135 354Q135 264 164 200Q193 136 244.5 102Q296 68 364 68Q457 68 508 116.5Q559 165 572 248L663 242Q650 165 612 107Q574 49 511.5 16.5Q449 -16 364 -16Z"/>
+<path transform="translate(661 0)" d="M287 -12Q214 -12 159 22Q104 56 74 118.5Q44 181 44 265Q44 350 74 412Q104 474 159 508Q214 542 287 542Q360 542 414.5 508Q469 474 499 412Q529 350 529 265Q529 181 499 118.5Q469 56 414.5 22Q360 -12 287 -12ZM287 68Q360 68 400.5 120.5Q441 173 441 265Q441 357 400.5 409.5Q360 462 287 462Q214 462 173 409.5Q132 357 132 265Q132 173 173 120.5Q214 68 287 68Z"/>
+<path transform="translate(1192 0)" d="M80 0L80 530L154 530L158 396L150 399Q160 467 193.5 498.5Q227 530 283 530L335 530L335 450L284 450Q244 450 217.5 435.5Q191 421 177.5 392.5Q164 364 164 320L164 0Z"/>
+<path transform="translate(1529 0)" d="M287 -12Q212 -12 157.5 22Q103 56 73.5 118.5Q44 181 44 265Q44 349 73.5 411Q103 473 156.5 507.5Q210 542 283 542Q352 542 405 509.5Q458 477 487.5 415Q517 353 517 264L517 239L132 239Q137 154 177.5 111Q218 68 287 68Q339 68 372.5 92.5Q406 117 419 157L509 150Q488 79 429.5 33.5Q371 -12 287 -12ZM132 313L425 313Q419 390 380.5 426Q342 462 283 462Q222 462 182.5 424.5Q143 387 132 313Z"/></g></g>
+<g transform="translate(725 11) scale(.65)">
+<defs><pattern id="grid" width="68" height="39.25981830489456" patternUnits="userSpaceOnUse">
+<path d="M0 0L68 39.25981830489456M0 39.25981830489456L68 0" fill="none" stroke="#100f0e" stroke-opacity=".16" stroke-width=".7"></path></pattern><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+<path d="M0 0V5" stroke="#100f0e" stroke-width="2" opacity="1"></path></pattern></defs>
+<rect x="4" y="12" width="592" height="466" fill="url(#grid)"></rect>
+<g transform="translate(300 298)" fill="#fff5e5" stroke="#100f0e" stroke-width="2.5" stroke-linejoin="round">
+<path d="M222 0L0 128.17175976009693v32L222 32Z" fill="url(#hatch)"></path>
+<path d="M0 128.17175976009693L-222 0v32L0 160.17175976009693Z" fill="#100f0e"></path>
+<polygon points="0,-128.17175976009693 222,0 0,128.17175976009693 -222,0"></polygon>
+<g transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0)" stroke-width="1.6">
+<g transform="rotate(0)">
+<rect x="-101" y="-101" width="145" height="54" rx="3" fill="#f9eddb"></rect>
+<path d="M-44 -90v26l9 9v12" fill="none"></path>
+<path d="M-34 -90v26l9 9v12" fill="none"></path>
+<path d="M-24 -90v26l9 9v12" fill="none"></path>
+<path d="M-14 -90v26l9 9v12" fill="none"></path>
+<path d="M-4 -90v26l9 9v12" fill="none"></path>
+<rect x="-55" y="-94" width="62" height="9" fill="#100f0e"></rect><circle cx="27" cy="-74" r="6" fill="#ffca21"></circle></g>
+<g transform="rotate(90)">
+<rect x="-101" y="-101" width="145" height="54" rx="3" fill="#f9eddb"></rect>
+<path d="M-44 -90v26l9 9v12" fill="none"></path>
+<path d="M-34 -90v26l9 9v12" fill="none"></path>
+<path d="M-24 -90v26l9 9v12" fill="none"></path>
+<path d="M-14 -90v26l9 9v12" fill="none"></path>
+<path d="M-4 -90v26l9 9v12" fill="none"></path>
+<rect x="-55" y="-94" width="62" height="9" fill="#100f0e"></rect><circle cx="27" cy="-74" r="6" fill="#ffca21"></circle></g>
+<g transform="rotate(180)">
+<rect x="-101" y="-101" width="145" height="54" rx="3" fill="#f9eddb"></rect>
+<path d="M-44 -90v26l9 9v12" fill="none"></path>
+<path d="M-34 -90v26l9 9v12" fill="none"></path>
+<path d="M-24 -90v26l9 9v12" fill="none"></path>
+<path d="M-14 -90v26l9 9v12" fill="none"></path>
+<path d="M-4 -90v26l9 9v12" fill="none"></path>
+<rect x="-55" y="-94" width="62" height="9" fill="#100f0e"></rect><circle cx="27" cy="-74" r="6" fill="#ffca21"></circle></g>
+<g transform="rotate(270)">
+<rect x="-101" y="-101" width="145" height="54" rx="3" fill="#f9eddb"></rect>
+<path d="M-44 -90v26l9 9v12" fill="none"></path>
+<path d="M-34 -90v26l9 9v12" fill="none"></path>
+<path d="M-24 -90v26l9 9v12" fill="none"></path>
+<path d="M-14 -90v26l9 9v12" fill="none"></path>
+<path d="M-4 -90v26l9 9v12" fill="none"></path>
+<rect x="-55" y="-94" width="62" height="9" fill="#100f0e"></rect><circle cx="27" cy="-74" r="6" fill="#ffca21"></circle></g>
+<rect x="-42" y="-42" width="84" height="84" fill="#100f0e"></rect>
+<rect x="-30" y="-30" width="60" height="60" fill="#fff5e5"></rect></g>
+<path d="M-86 0v-102M86 0v-102M0 50v-102" fill="none" stroke-width="1.3" stroke-dasharray="4 5"></path>
+<g transform="translate(0 -30)">
+<g transform="translate(54 -93.17691453623979)">
+<path d="M145 -32.908965343808674L91 -1.7320508075688776v30L145 -2.908965343808674Z" fill="#fff5e5"></path>
+<path d="M91 -1.7320508075688776L-54 -85.44783984006463v30L91 28.26794919243112Z" fill="#100f0e"></path>
+<polygon points="0,-116.62475437630442 145,-32.908965343808674 91,-1.7320508075688776 -54,-85.44783984006463"></polygon>
+<g transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0) rotate(0)" stroke-width="1.8">
+<g fill="none" stroke-linecap="round">
+<path d="M-78 -74H-61L-46 -59H-22V-47" stroke-width="5"></path></g><circle cx="-78" cy="-74" r="6"></circle>
+<path d="M-84 -74h12"></path>
+<path d="M9 -85v22" stroke-width="3"></path>
+<path d="M17 -85v22" stroke-width="3"></path>
+<path d="M25 -85v22" stroke-width="3"></path></g></g>
+<g transform="translate(-54 -93.17691453623979)">
+<path d="M-3 -52.53887449625595L-148 31.176914536239796v30L-3 -22.53887449625595Z" fill="#fff5e5"></path>
+<path d="M-148 31.176914536239796L-202 0v30L-148 61.17691453623979Z" fill="#100f0e"></path>
+<polygon points="-202,0 -57,-83.71578903249575 -3,-52.53887449625595 -148,31.176914536239796"></polygon>
+<g transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0) rotate(270)" stroke-width="1.8">
+<g fill="none" stroke-linecap="round">
+<path d="M-78 -74H-61L-46 -59H-22V-47" stroke-width="5"></path></g><circle cx="-78" cy="-74" r="6"></circle>
+<path d="M-84 -74h12"></path>
+<path d="M9 -85v22" stroke-width="3"></path>
+<path d="M17 -85v22" stroke-width="3"></path>
+<path d="M25 -85v22" stroke-width="3"></path></g></g></g>
+<g transform="translate(0 -36)">
+<g transform="translate(0 -102)">
+<path d="M86 0L0 49.65212315030782v36L86 36Z" fill="#ffca21"></path>
+<path d="M0 49.65212315030782L-86 0v36L0 85.65212315030783Z" fill="#100f0e"></path>
+<polygon points="0,-49.65212315030782 86,0 0,49.65212315030782 -86,0" fill="#ffca21"></polygon>
+<g stroke="none" transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0) translate(-29 -29) scale(.29)">
+<path fill-rule="evenodd" fill="#000" transform="rotate(0 100 100)" d="M100 0 181 47 145 68 100 42 70 59 70 110 34 131V38Z"/>
+<path fill-rule="evenodd" fill="#000" transform="rotate(120 100 100)" d="M100 0 181 47 145 68 100 42 70 59 70 110 34 131V38Z"/>
+<path fill-rule="evenodd" fill="#000" transform="rotate(240 100 100)" d="M100 0 181 47 145 68 100 42 70 59 70 110 34 131V38Z"/></g></g></g>
+<g transform="translate(0 -30)">
+<g transform="translate(54 -30.823085463760204)">
+<path d="M202 0L57 83.71578903249575v30L202 30Z" fill="#fff5e5"></path>
+<path d="M57 83.71578903249575L3 52.53887449625595v30L57 113.71578903249575Z" fill="#100f0e"></path>
+<polygon points="202,0 57,83.71578903249575 3,52.53887449625595 148,-31.176914536239796"></polygon>
+<g transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0) rotate(90)" stroke-width="1.8">
+<g fill="none" stroke-linecap="round">
+<path d="M-78 -74H-61L-46 -59H-22V-47" stroke-width="5"></path></g><circle cx="-78" cy="-74" r="6"></circle>
+<path d="M-84 -74h12"></path>
+<path d="M9 -85v22" stroke-width="3"></path>
+<path d="M17 -85v22" stroke-width="3"></path>
+<path d="M25 -85v22" stroke-width="3"></path></g></g>
+<g transform="translate(-54 -30.823085463760204)">
+<path d="M0 116.62475437630442L-145 32.908965343808674v30L0 146.62475437630442Z" fill="#100f0e"></path>
+<path d="M54 85.44783984006463L0 116.62475437630442v30L54 115.44783984006463Z" fill="#fff5e5"></path>
+<polygon points="0,116.62475437630442 -145,32.908965343808674 -91,1.7320508075688776 54,85.44783984006463"></polygon>
+<g transform="matrix(1 0.5773502691896258 -1 0.5773502691896258 0 0) rotate(180)" stroke-width="1.8">
+<g fill="none" stroke-linecap="round">
+<path d="M-78 -74H-61L-46 -59H-22V-47" stroke-width="5"></path></g><circle cx="-78" cy="-74" r="6"></circle>
+<path d="M-84 -74h12"></path>
+<path d="M9 -85v22" stroke-width="3"></path>
+<path d="M17 -85v22" stroke-width="3"></path>
+<path d="M25 -85v22" stroke-width="3"></path></g></g></g></g>
+</g>
+</svg>

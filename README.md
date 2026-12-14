@@ -1,19 +1,17 @@
-![Akariworks Core](assets/core.svg)
+[![AKARI Works — Core](assets/core-banner.svg)](https://akariworks.dev/core/)
 
-[Documentation](https://akariworks.dev/core/single-flight/) · [API](packages/single-flight/README.md) · [Changelog](packages/single-flight/CHANGELOG.md) · [MIT](LICENSE)
+Small TypeScript libraries you can use independently. Each package has its own version and ships with type declarations.
 
-## SingleFlight
+[Browse Core](https://akariworks.dev/core/) · [AI & Agents](https://akariworks.dev/ai/) · [MIT](LICENSE)
+
+## <img src="assets/single-flight-icon.svg" width="26" height="26" alt="" align="absmiddle"> SingleFlight
+
+[Interactive guide](https://akariworks.dev/core/single-flight/) · [API](packages/single-flight/README.md) · [Changelog](packages/single-flight/CHANGELOG.md)
 
 When a page header and a profile panel load the same user at once, one request is enough. SingleFlight shares the pending promise by key. After success or failure, the next call starts fresh.
 
 ```sh
 npm install @akariworks/single-flight
-```
-
-Alternatively, install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.0).
-
-```sh
-npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.0/akariworks-single-flight-0.1.0.tgz
 ```
 
 ```ts
@@ -36,6 +34,17 @@ Each instance owns its pending work. Include every input affecting access in you
 | [Independent cancellation](packages/single-flight/README.md#independent-cancellation) with a shared transport signal | `createAbortableSingleFlight` from `@akariworks/single-flight/abortable` |
 
 Both entries are ES2022 modules with TypeScript declarations and zero runtime dependencies. SingleFlight runs within one JavaScript instance. It does not cache completed results or coordinate separate processes.
+
+<details>
+<summary>Install from GitHub Releases</summary>
+
+Install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.0).
+
+```sh
+npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.0/akariworks-single-flight-0.1.0.tgz
+```
+
+</details>
 
 ## Development
 
