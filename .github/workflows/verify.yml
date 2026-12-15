@@ -9,6 +9,10 @@ on:
         options:
           - queue
           - single-flight
+      version:
+        description: Exact published version
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -27,13 +31,5 @@ jobs:
       - name: Compare GitHub and npm archives and exercise installed exports
         env:
           PACKAGE: ${{ inputs.package }}
-        run: |
-          [[ "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
-          version=$(npm view @akariworks/$PACKAGE@latest version)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          npm pack "@akariworks/$PACKAGE@$version" --ignore-scripts
-          file="akariworks-$PACKAGE-$version.tgz"
-          curl -fsSL "https://github.com/akariworks-dev/core/releases/download/$PACKAGE%40$version/$file" -o release.tgz
-          cmp "$file" release.tgz
-          npm install --ignore-scripts --no-audit --no-fund "./$file"
-          node "scripts/smoke-$PACKAGE.mjs"
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/release.sh verify

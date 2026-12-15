@@ -1,10 +1,20 @@
 import { createKeyedQueue } from '@akariworks/queue'
 
+const wait = (ms: number) =>
+  new Promise<void>(done => setTimeout(done, ms))
 const writes = createKeyedQueue<string>()
-const drafts = new Map<string, string>()
-function save(id: string, text: string) {
-  return writes.enqueue(id, () => drafts.set(id, text))
+const saved: string[] = []
+function save(file: string, rev: number, ms: number) {
+  return writes.enqueue(file, async () => {
+    await wait(ms)
+    saved.push(file + ' v' + rev)
+  })
 }
 
-await Promise.all([save('note', 'first'), save('note', 'final'), save('plan', 'draft')])
-console.log(drafts.get('note')) // final
+await Promise.all([
+  save('Note', 1, 200),
+  save('Note', 2, 100),
+  save('Plan', 1, 100),
+])
+console.log(saved.join(' → '))
+// Plan v1 → Note v1 → Note v2
