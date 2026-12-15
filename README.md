@@ -28,6 +28,19 @@ console.log(header === profiles.run(42)) // false
 
 Each instance owns its pending work. Include every input affecting access in your key or create an instance per user. Object keys match by reference.
 
+### What if the panel closes first?
+
+With [independent cancellation](packages/single-flight/README.md#independent-cancellation), the panel can stop waiting while the header still receives the profile. Refreshing after the read finishes starts a new one.
+
+<a href="https://akariworks.dev/core/single-flight/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/single-flight-demo.png">
+    <img src="assets/single-flight-demo.gif" width="480" alt="The header and panel request profile 42. The panel cancels, the header receives Ada, and a refresh starts a second read.">
+  </picture>
+</a>
+
+### Choose an import
+
 | When you need | Import |
 | --- | --- |
 | The same pending promise for every caller | `createSingleFlight` from `@akariworks/single-flight` |
@@ -38,13 +51,34 @@ Both entries are ES2022 modules with TypeScript declarations and zero runtime de
 <details>
 <summary>Install from GitHub Releases</summary>
 
-Install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.0).
+Install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.1).
 
 ```sh
-npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.0/akariworks-single-flight-0.1.0.tgz
+npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.1/akariworks-single-flight-0.1.1.tgz
 ```
 
 </details>
+
+## <img src="assets/queue-icon.svg" width="26" height="26" alt="" align="absmiddle"> Queue
+
+[Guide](https://akariworks.dev/core/queue/) · [API](packages/queue/README.md) · [Changelog](packages/queue/CHANGELOG.md)
+
+Save every edit in order. With `createKeyedQueue`, a slow save on one document leaves other documents free to progress. Use `createQueue` for one shared sequence.
+
+```sh
+npm install @akariworks/queue
+```
+
+```ts
+import { createQueue } from '@akariworks/queue'
+
+const writes = createQueue()
+const log: string[] = []
+const draft = writes.enqueue(() => log.push('draft'))
+const publish = writes.enqueue(() => log.push('published'))
+await Promise.all([draft, publish])
+console.log(log) // ['draft', 'published']
+```
 
 ## Development
 
@@ -55,4 +89,4 @@ npm run setup
 npm run check
 ```
 
-The checks lint the source, verify types, run behavior tests and exercise the packed library in an isolated project. Each package has its own version and [release tag](RELEASING.md).
+The checks lint the source, verify types, run behavior tests and exercise each packed library in an isolated project. Each package has its own version and [release tag](RELEASING.md).

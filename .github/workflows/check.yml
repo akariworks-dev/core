@@ -1,4 +1,4 @@
-name: Check SingleFlight
+name: Check Core packages
 on:
   push:
     branches: [main]
@@ -20,3 +20,5 @@ jobs:
           package-manager-cache: false
       - run: npm run setup
       - run: npm run check
+      - name: Compare package sizes with npm
+        run: node scripts/size-report.mjs >> "$GITHUB_STEP_SUMMARY"
