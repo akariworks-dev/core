@@ -1,6 +1,6 @@
-# Queue
+[![AKARI Works — Queue, part of Core](https://raw.githubusercontent.com/akariworks-dev/core/main/assets/queue.svg)](https://akariworks.dev/core/queue/)
 
-[AKARI Works Core](https://akariworks.dev/core/) · [Guide](https://akariworks.dev/core/queue/) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/queue) · [MIT](https://github.com/akariworks-dev/core/blob/main/LICENSE)
+[AKARI Works Core](https://akariworks.dev/core/) · [Guide](https://akariworks.dev/core/queue/) · [API reference](https://akariworks.dev/core/queue/#api) · [Source](https://github.com/akariworks-dev/core/tree/main/packages/queue) · [MIT](https://github.com/akariworks-dev/core/blob/main/LICENSE)
 
 ```sh
 npm install @akariworks/queue
