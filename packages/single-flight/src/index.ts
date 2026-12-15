@@ -22,22 +22,22 @@ export function createSingleFlight<Key, Value>(): SingleFlight<Key, Value>
 export function createSingleFlight<Args extends Arguments, Value>(
   operation?: (...args: Args) => Value | PromiseLike<Value>,
 ) {
-  // begin always passes a callback. execute waits for publication before calling
-  // it, then drops the reference so pending work can release the caller's data.
+  // The bound API passes its rest tuple directly, preserving the distinction
+  // between no argument and an explicit undefined without a wrapper per key.
   type Start = () => Value | PromiseLike<Value>
   const jobs = new Map<Args[0], Promise<Value>>()
 
-  function begin(key: Args[0], start: Start) {
-    const result = execute(key, start)
+  function begin(key: Args[0], input: Start | Args) {
+    const result = execute(key, input)
     jobs.set(key, result)
     return result
   }
 
-  async function execute(key: Args[0], start: Start | undefined) {
+  async function execute(key: Args[0], input: Start | Args | undefined) {
     await undefined
     try {
-      const value = start!()
-      start = undefined
+      const value = operation === undefined ? (input as Start)() : operation(...input as Args)
+      input = undefined
       return await value
     } finally {
       jobs.delete(key)
@@ -51,7 +51,7 @@ export function createSingleFlight<Args extends Arguments, Value>(
   return {
     run(...args: Args) {
       if (args.length > 1) return Promise.reject(new TypeError('Expected at most one key'))
-      return jobs.get(args[0]) ?? begin(args[0], () => operation(...args))
+      return jobs.get(args[0]) ?? begin(args[0], args)
     },
   }
 }
