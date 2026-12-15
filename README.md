@@ -59,11 +59,15 @@ npm install https://github.com/akariworks-dev/core/releases/download/single-flig
 
 </details>
 
-## Queue
+## <img src="assets/queue-icon.svg" width="26" height="26" alt="" align="absmiddle"> Queue
 
 [Guide](https://akariworks.dev/core/queue/) · [API](packages/queue/README.md) · [Changelog](packages/queue/CHANGELOG.md)
 
 Save every edit in order. With `createKeyedQueue`, a slow save on one document leaves other documents free to progress. Use `createQueue` for one shared sequence.
+
+```sh
+npm install @akariworks/queue
+```
 
 ```ts
 import { createQueue } from '@akariworks/queue'
