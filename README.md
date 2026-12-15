@@ -59,6 +59,23 @@ npm install https://github.com/akariworks-dev/core/releases/download/single-flig
 
 </details>
 
+## Queue
+
+[Guide](https://akariworks.dev/core/queue/) · [API](packages/queue/README.md) · [Changelog](packages/queue/CHANGELOG.md)
+
+Save every edit in order. With `createKeyedQueue`, a slow save on one document leaves other documents free to progress. Use `createQueue` for one shared sequence.
+
+```ts
+import { createQueue } from '@akariworks/queue'
+
+const writes = createQueue()
+const log: string[] = []
+const draft = writes.enqueue(() => log.push('draft'))
+const publish = writes.enqueue(() => log.push('published'))
+await Promise.all([draft, publish])
+console.log(log) // ['draft', 'published']
+```
+
 ## Development
 
 Use Node.js 24 and npm. From the repository root, run the following commands.
@@ -68,4 +85,4 @@ npm run setup
 npm run check
 ```
 
-The checks lint the source, verify types, run behavior tests and exercise the packed library in an isolated project. Each package has its own version and [release tag](RELEASING.md).
+The checks lint the source, verify types, run behavior tests and exercise each packed library in an isolated project. Each package has its own version and [release tag](RELEASING.md).

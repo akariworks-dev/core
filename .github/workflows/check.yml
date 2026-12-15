@@ -1,4 +1,4 @@
-name: Check SingleFlight
+name: Check Core packages
 on:
   push:
     branches: [main]

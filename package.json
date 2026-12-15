@@ -2,8 +2,9 @@
   "name": "akariworks-core",
   "private": true,
   "scripts": {
-    "setup": "npm ci --prefix packages/single-flight --ignore-scripts",
-    "check": "npm run check --prefix packages/single-flight && node scripts/check-package.mjs",
-    "version:single-flight": "npm version --prefix packages/single-flight --no-git-tag-version"
+    "setup": "npm ci --prefix packages/single-flight --ignore-scripts && npm ci --prefix packages/queue --ignore-scripts",
+    "check": "npm run check --prefix packages/single-flight && npm run check --prefix packages/queue && node scripts/check-package.mjs && node .github/check-package-docs.mjs",
+    "version:single-flight": "npm version --prefix packages/single-flight --no-git-tag-version",
+    "version:queue": "npm version --prefix packages/queue --no-git-tag-version"
   }
 }

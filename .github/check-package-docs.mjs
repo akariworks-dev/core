@@ -77,12 +77,19 @@ const dir = 'packages/single-flight'
 const pkg = manifest(dir, '@akariworks/single-flight', product)
 assert.equal(pkg.author, 'AKARI Works (https://akariworks.dev/)')
 assert(pkg.keywords.includes('akariworks'))
-readme('README.md', ['assets/core-banner.svg', home, product, site + 'ai/', dir + '/README.md'])
+readme('README.md', ['assets/core-banner.svg', home, product, site + 'ai/', dir + '/README.md', home + 'queue/', 'packages/queue/README.md'])
 readme(dir + '/README.md', [
   raw + 'assets/single-flight.svg', home, product, product + '#api',
   site + 'ai/#singleflight-integration', github + '/tree/main/' + dir, github + '/blob/main/LICENSE',
 ])
 
+
+const queue = manifest('packages/queue', '@akariworks/queue', home + 'queue/')
+assert.equal(queue.author, pkg.author)
+assert(queue.keywords.includes('akariworks'))
+readme('packages/queue/README.md', [
+  home, queue.homepage, github + '/tree/main/packages/queue', github + '/blob/main/LICENSE',
+])
 
 // Only request first-party pages, once per URL. PR checks never use the network.
 if (process.argv.includes('--live')) {
