@@ -1,5 +1,9 @@
 # SingleFlight
 
+## Unreleased
+
+- When the last caller cancels an abortable flight, detach its completion callback so an externally held, pending promise no longer keeps the key and other flights alive. Late rejections are still handled.
+
 ## 0.1.0
 
 - Share one pending operation per key. A settled operation releases its key on success or failure.
