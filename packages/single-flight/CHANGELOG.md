@@ -1,6 +1,6 @@
 # SingleFlight
 
-## Unreleased
+## 0.1.1
 
 - When the last caller cancels an abortable flight, detach its completion callback so an externally held, pending promise no longer keeps the key and other flights alive. Late rejections are still handled.
 
