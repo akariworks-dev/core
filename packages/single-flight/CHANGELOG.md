@@ -1,5 +1,9 @@
 # SingleFlight
 
+## Unreleased
+
+- Delay allocating the listener set until the first caller with an abort signal joins. Each call still gets its own promise.
+
 ## 0.1.1
 
 - When the last caller cancels an abortable flight, detach its completion callback so an externally held, pending promise no longer keeps the key and other flights alive. Late rejections are still handled.

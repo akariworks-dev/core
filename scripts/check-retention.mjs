@@ -33,22 +33,39 @@ async function abandonFlight() {
   }
 }
 
+async function leaveSharedFlight() {
+  const flights = createAbortableSingleFlight()
+  const owner = new AbortController()
+  const first = flights.run('shared', () => new Promise(() => {}), owner.signal)
+  const remaining = flights.run('shared', assert.fail)
+  await setImmediate()
+  owner.abort()
+  await assert.rejects(first, { name: 'AbortError' })
+  return { flights, remaining, callerSignal: new WeakRef(owner.signal) }
+}
+
+const shared = await Promise.all(Array.from({ length: 100 }, leaveSharedFlight))
 const samples = await Promise.all(Array.from({ length: 100 }, abandonFlight))
 for (let i = 0; i < 5; i++) {
   await setImmediate()
   global.gc()
 }
 
-function retained(field) {
+function retained(samples, field) {
   return samples.filter(sample => sample[field].deref() !== undefined).length
 }
 
 const survivors = {
-  keys: retained('key'),
-  unrelatedKeys: retained('otherKey'),
-  sharedSignals: retained('sharedSignal'),
+  callerSignals: retained(shared, 'callerSignal'),
+  keys: retained(samples, 'key'),
+  unrelatedKeys: retained(samples, 'otherKey'),
+  sharedSignals: retained(samples, 'sharedSignal'),
 }
 // Keep the unfinished operations reachable through the last collection.
 for (const sample of samples) assert.ok(sample.upstream instanceof Promise)
+for (const sample of shared) {
+  assert.equal(sample.flights.getSignal('shared').aborted, false)
+  assert.ok(sample.remaining instanceof Promise)
+}
 console.log('Retained after cancellation', survivors)
-assert.deepEqual(survivors, { keys: 0, unrelatedKeys: 0, sharedSignals: 0 })
+assert.deepEqual(survivors, { callerSignals: 0, keys: 0, unrelatedKeys: 0, sharedSignals: 0 })
