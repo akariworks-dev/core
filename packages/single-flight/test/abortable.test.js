@@ -21,39 +21,65 @@ test('default parameters apply after joining by the supplied key', async () => {
   assert.equal(calls, 2)
 })
 
-test('every subset of callers can leave before or after start without cancelling survivors', async () => {
-  await fc.assert(fc.asyncProperty(
-    fc.array(fc.constantFrom('early', 'late', 'stay'), { minLength: 1, maxLength: 12 }),
-    async actions => {
-      const result = Promise.withResolvers()
-      const inputs = actions.map(() => new AbortController())
-      const calls = []
-      const { run, getSignal } = createAbortableSingleFlight((key, signal) => {
-        calls.push([key, signal])
-        return result.promise
-      })
-      const all = Promise.allSettled(inputs.map(({ signal }) => run(1, signal)))
-      const shared = getSignal(1)
-      assert.ok(shared)
-      assert.deepEqual(calls, [])
-      for (const stage of ['early', 'late']) {
-        for (const [i, action] of actions.entries()) {
-          if (action === stage) inputs[i].abort(i)
-        }
-        await Promise.resolve()
-        assert.equal(shared.aborted, inputs.every(input => input.signal.aborted))
+test('only the last cancellation aborts shared work across different caller schedules', async () => {
+  const schedules = fc.array(fc.constantFrom('early', 'late', 'stay'), { minLength: 1, maxLength: 12 })
+  await fc.assert(fc.asyncProperty(schedules, async actions => {
+    const result = Promise.withResolvers()
+    const inputs = actions.map(() => new AbortController())
+    const calls = []
+    const { run, getSignal } = createAbortableSingleFlight((key, signal) => {
+      calls.push([key, signal])
+      return result.promise
+    })
+    const outcomes = Promise.allSettled(inputs.map(({ signal }) => run(1, signal)))
+    const shared = getSignal(1)
+    assert.ok(shared)
+    assert.deepEqual(calls, [])
+
+    function cancel(stage) {
+      for (const [i, action] of actions.entries()) {
+        if (action === stage) inputs[i].abort(i)
       }
-      assert.deepEqual(calls, actions.every(action => action === 'early') ? [] : [[1, shared]])
-      const value = { id: 1 }
-      result.resolve(value)
-      for (const [i, outcome] of (await all).entries()) {
-        assert.deepEqual(getEventListeners(inputs[i].signal, 'abort'), [])
-        if (actions[i] === 'stay') assert.equal(outcome.value, value)
-        else assert.deepEqual(outcome, { status: 'rejected', reason: i })
-      }
-      assert.equal(getSignal(1), undefined)
-    },
-  ))
+      assert.equal(shared.aborted, inputs.every(input => input.signal.aborted))
+    }
+
+    cancel('early')
+    await Promise.resolve()
+    const cancelledBeforeStart = actions.every(action => action === 'early')
+    assert.deepEqual(calls, cancelledBeforeStart ? [] : [[1, shared]])
+    cancel('late')
+
+    const value = { id: 1 }
+    result.resolve(value)
+    for (const [i, outcome] of (await outcomes).entries()) {
+      assert.deepEqual(getEventListeners(inputs[i].signal, 'abort'), [])
+      if (actions[i] === 'stay') assert.equal(outcome.value, value)
+      else assert.deepEqual(outcome, { status: 'rejected', reason: i })
+    }
+    assert.equal(getSignal(1), undefined)
+  }))
+})
+
+test('cancellation rejects one caller immediately while a later failure reaches the other', async () => {
+  const work = Promise.withResolvers()
+  const owner = new AbortController()
+  const { run, getSignal } = createAbortableSingleFlight(() => work.promise)
+  const leaving = run('item', owner.signal)
+  const remaining = run('item')
+  const shared = getSignal('item')
+  await Promise.resolve()
+
+  owner.abort('left')
+  assert.deepEqual(getEventListeners(owner.signal, 'abort'), [])
+  // An already rejected call wins the race against an already resolved promise.
+  await assert.rejects(Promise.race([leaving, Promise.resolve()]), reason => reason === 'left')
+  assert.equal(getSignal('item'), shared)
+  assert.equal(shared.aborted, false)
+
+  const failure = new Error('offline')
+  work.reject(failure)
+  await assert.rejects(remaining, reason => reason === failure)
+  assert.equal(getSignal('item'), undefined)
 })
 
 test('an aborted input never starts or joins a flight, even when its reason is null', async () => {
@@ -112,7 +138,6 @@ test('a final abort releases the key before transport handlers re-enter and old 
 test('a thrown failure is shared, listeners are removed, and other keys stay independent', async () => {
   const failure = new Error('failed')
   const controller = new AbortController()
-  assert.throws(() => createAbortableSingleFlight(null), TypeError)
   const { run, getSignal } = createAbortableSingleFlight()
   const first = run(1, () => { throw failure }, controller.signal)
   const joined = run(1, assert.fail, controller.signal)
@@ -125,7 +150,8 @@ test('a thrown failure is shared, listeners are removed, and other keys stay ind
   assert.equal(await run(1, () => 4), 4)
 })
 
-test('the factory rejects extra arguments instead of silently ignoring options', () => {
+test('the factory rejects invalid operations and extra arguments', () => {
+  assert.throws(() => createAbortableSingleFlight(null), TypeError)
   assert.throws(() => createAbortableSingleFlight(key => key, {}), TypeError)
   assert.throws(() => createAbortableSingleFlight(undefined, {}), TypeError)
 })
@@ -160,11 +186,9 @@ test('a synthetic event cannot detach a caller or consume its real abort listene
   const call = flights.run(1, input.signal)
   const shared = flights.getSignal(1)
   input.signal.dispatchEvent(new globalThis.Event('abort'))
-  const active = !shared.aborted
+  assert.equal(shared.aborted, false)
   input.abort('closed')
-  const [outcome] = await Promise.allSettled([call])
-  assert.equal(active, true)
-  assert.deepEqual(outcome, { status: 'rejected', reason: 'closed' })
+  await assert.rejects(call, reason => reason === 'closed')
   assert.equal(shared.reason, 'closed')
   assert.deepEqual(getEventListeners(input.signal, 'abort'), [])
 })
@@ -183,7 +207,7 @@ test('an abandoned success cannot evict or resolve its pending replacement', asy
   old.resolve('old')
   await setImmediate()
   assert.equal(flights.getSignal(1), current)
-  const joined = flights.run(1, () => 'unexpected')
+  const joined = flights.run(1, assert.fail)
   next.resolve('new')
   assert.deepEqual(await Promise.all([replacement, joined]), ['new', 'new'])
 })

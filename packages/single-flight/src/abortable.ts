@@ -13,7 +13,14 @@ export type BoundAbortableSingleFlight<Key, Value> = Inspection<Key> & {
 type Outcome<Value> = { value: Value } | { error: unknown }
 type Flight<Value> = {
   readonly controller: AbortController
+  readonly detach: () => void
   readonly listeners: Set<(outcome: Outcome<Value>) => void>
+}
+
+// Work may outlive the flight.
+function observe<Value>(work: Promise<Value>, finish: ((outcome: Outcome<Value>) => void) | undefined) {
+  void work.then(value => finish?.({ value }), error => finish?.({ error }))
+  return () => { finish = undefined }
 }
 
 /** Leave independently. Only the last cancellation interrupts the shared operation. */
@@ -28,7 +35,13 @@ export function createAbortableSingleFlight<Key, Value>(
   const getSignal = (key: Key) => pending.get(key)?.controller.signal
 
   function begin(key: Key, start: Start<Value>): Flight<Value> {
-    const flight: Flight<Value> = { controller: new AbortController(), listeners: new Set() }
+    const controller = new AbortController()
+    const work = Promise.resolve().then(() => {
+      const { signal } = controller
+      signal.throwIfAborted()
+      return start(signal)
+    })
+    const flight: Flight<Value> = { controller, listeners: new Set(), detach: observe<Value>(work, finish) }
     pending.set(key, flight)
 
     function finish(outcome: Outcome<Value>) {
@@ -38,11 +51,6 @@ export function createAbortableSingleFlight<Key, Value>(
       flight.listeners.clear()
     }
 
-    void Promise.resolve().then(() => {
-      const { signal } = flight.controller
-      signal.throwIfAborted()
-      return start(signal)
-    }).then(value => finish({ value }), error => finish({ error }))
     return flight
   }
 
@@ -50,7 +58,6 @@ export function createAbortableSingleFlight<Key, Value>(
     return new Promise((resolve, reject) => {
       signal?.throwIfAborted()
       const flight = pending.get(key) ?? begin(key, start)
-      // Work may never settle.
       function complete(outcome: Outcome<Value>) {
         signal?.removeEventListener('abort', leave)
         if ('error' in outcome) reject(outcome.error)
@@ -64,6 +71,7 @@ export function createAbortableSingleFlight<Key, Value>(
         if (flight.listeners.size === 0) {
           // Abort handlers can re-enter.
           pending.delete(key)
+          flight.detach()
           flight.controller.abort(reason)
         }
       }

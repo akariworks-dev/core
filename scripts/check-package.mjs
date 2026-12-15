@@ -43,6 +43,8 @@ function node(...args) {
   execFileSync(process.execPath, args, { cwd: consumer, stdio: 'inherit' })
 }
 node('--test', ...tests)
+cpSync('scripts/check-retention.mjs', join(consumer, 'check-retention.mjs'))
+node('--expose-gc', 'check-retention.mjs')
 
 const types = ['abortable.types.ts', 'single-flight.types.ts']
 for (const file of types) {
