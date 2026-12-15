@@ -1,6 +1,6 @@
 # SingleFlight
 
-## Unreleased
+## 0.1.2
 
 - Delay allocating the listener set until the first caller with an abort signal joins. Each call still gets its own promise.
 
