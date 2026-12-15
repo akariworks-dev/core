@@ -28,6 +28,19 @@ console.log(header === profiles.run(42)) // false
 
 Each instance owns its pending work. Include every input affecting access in your key or create an instance per user. Object keys match by reference.
 
+### What if the panel closes first?
+
+With [independent cancellation](packages/single-flight/README.md#independent-cancellation), the panel can stop waiting while the header still receives the profile. Refreshing after the read finishes starts a new one.
+
+<a href="https://akariworks.dev/core/single-flight/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/single-flight-demo.png">
+    <img src="assets/single-flight-demo.gif" width="480" alt="The header and panel request profile 42. The panel cancels, the header receives Ada, and a refresh starts a second read.">
+  </picture>
+</a>
+
+### Choose an import
+
 | When you need | Import |
 | --- | --- |
 | The same pending promise for every caller | `createSingleFlight` from `@akariworks/single-flight` |
