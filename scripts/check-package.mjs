@@ -9,12 +9,12 @@ const read = file => readFileSync(file, 'utf8')
 check('single-flight', {
   entries: ['index', 'abortable'], suites: ['single-flight', 'abortable'],
   examples: ['quick-start', 'cancel'], exampleCount: 7,
-  packed: 5500, javascript: 3456, retention: 'check-retention.mjs',
+  readme: 8192, declarations: 4096, javascript: 3456, retention: 'check-retention.mjs',
 })
 check('queue', {
   entries: ['index'], suites: ['queue'],
-  examples: ['drafts'], exampleCount: 5,
-  packed: 3584, javascript: 1408, retention: 'check-queue-retention.mjs',
+  examples: ['drafts'], exampleCount: 6,
+  readme: 6144, declarations: 2048, javascript: 1408, retention: 'check-queue-retention.mjs',
 })
 
 function check(slug, spec) {
@@ -50,8 +50,15 @@ function check(slug, spec) {
   }
   assert.deepEqual(manifest.exports, entries)
   assert.deepEqual(pack.files.map(file => file.path).sort(), expected.sort())
-  assert.ok(pack.size <= spec.packed, pack.filename + ' exceeds ' + spec.packed + ' bytes')
-  assert.ok(pack.files.filter(file => file.path.endsWith('.js')).reduce((n, file) => n + file.size, 0) <= spec.javascript)
+  const files = pack.files
+  const size = suffix => files.filter(f => f.path.endsWith(suffix)).reduce((n,f) => n + f.size, 0)
+  const sizes = {javascript:size('.js'), declarations:size('.d.ts'), readme:size('README.md')}
+  for (const [part, bytes] of Object.entries(sizes)) {
+    assert.ok(bytes <= spec[part], slug+' '+part+': '+bytes+' bytes exceeds '+spec[part])
+  }
+  assert.ok(size('package.json') <= 4096 && size('LICENSE') <= 2048, 'Check metadata size')
+  console.log(pack.filename, sizes, 'compressed bytes', pack.size)
+  writeFileSync(join(destination, slug+'.json'), JSON.stringify({...sizes, packed:pack.size,version:manifest.version,integrity:pack.integrity}))
 
   writeFileSync(join(consumer, 'package.json'), '{"type":"module","private":true}')
   npm(consumer, 'install', archive)

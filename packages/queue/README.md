@@ -11,13 +11,24 @@ Run operations one at a time in submission order. Works in Node.js 24 and modern
 ```ts
 import { createQueue } from '@akariworks/queue'
 
+const wait = (ms: number) =>
+  new Promise<void>(done => setTimeout(done, ms))
 const writes = createQueue()
-const log: string[] = []
-const first = writes.enqueue(async () => log.push('draft'))
-const second = writes.enqueue(() => log.push('published'))
-await writes.drain()
-console.log(log) // ['draft', 'published']
-console.log(await Promise.all([first, second])) // [1, 2]
+const saved: string[] = []
+function save(edit: string, ms: number) {
+  return writes.enqueue(async () => {
+    await wait(ms)
+    saved.push(edit)
+  })
+}
+
+await Promise.all([
+  save('Note v1', 200),
+  save('Note v2', 100),
+  save('Plan v1', 100),
+])
+console.log(saved.join(' → '))
+// Note v1 → Note v2 → Plan v1
 ```
 
 - Pass a function so work begins only when it reaches the front. The first operation starts in a microtask. Each submission runs once, even if the same function is queued twice. Work submitted from inside another task joins the tail.
@@ -52,15 +63,48 @@ Use `createKeyedQueue<Key>()` when ordering matters within each group.
 ```ts
 import { createKeyedQueue } from '@akariworks/queue'
 
-const edits = createKeyedQueue<number>()
-const log: string[] = []
-const a = edits.enqueue(1, () => log.push('A'))
-const b = edits.enqueue(1, () => log.push('B'))
-const c = edits.enqueue(2, () => log.push('C'))
-await edits.drain(1) // A and B have finished, in that order.
-await Promise.all([a, b, c])
+const wait = (ms: number) =>
+  new Promise<void>(done => setTimeout(done, ms))
+const writes = createKeyedQueue<string>()
+const saved: string[] = []
+function save(file: string, rev: number, ms: number) {
+  return writes.enqueue(file, async () => {
+    await wait(ms)
+    saved.push(file + ' v' + rev)
+  })
+}
+
+await Promise.all([
+  save('Note', 1, 200),
+  save('Note', 2, 100),
+  save('Plan', 1, 100),
+])
+console.log(saved.join(' → '))
+// Plan v1 → Note v1 → Note v2
 ```
 
 All guarantees apply per key. Operations for other keys can progress during a slow operation or a retry delay. Keys use `Map` equality, including object identity. `hasPending(key)` becomes true immediately on submission and stays true until the last operation for that key settles. The queue then releases the key, even after a failure. There is no global concurrency limit. To share a limit across keys, acquire a slot inside the operation, as in `edits.enqueue(id, () => limit(write))`. Tasks waiting behind the same key then consume no slots.
 
 The package exports `Queue` and `KeyedQueue<Key>`.
+
+## Recover from a failed save
+
+Check both results even if the first write fails. The next operation can run once the first settles.
+
+```ts
+import { createQueue } from '@akariworks/queue'
+
+const writes = createQueue()
+const first = writes.enqueue(() => {
+  throw new Error('Note v1 failed')
+})
+const second = writes.enqueue(() => 'Note v2 saved')
+const results = await Promise.allSettled([first, second])
+for (const result of results) {
+  console.log(result.status === 'fulfilled'
+    ? result.value
+    : result.reason.message)
+}
+// Note v1 failed
+// Note v2 saved
+```
