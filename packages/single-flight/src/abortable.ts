@@ -11,7 +11,8 @@ export type BoundAbortableSingleFlight<Key, Value> = Inspection<Key> & {
 }
 
 type Outcome<Value> = { value: Value } | { error: unknown }
-type Calls<Value> = Set<(result: Outcome<Value>) => void>
+// EventTarget passes only the event. Only the flight supplies a second argument.
+type Calls<Value> = Set<(event: undefined, result: Outcome<Value>) => void>
 type Flight<Value> = {
   readonly ctrl: AbortController
   detach: (() => void) | undefined
@@ -59,7 +60,7 @@ export function createAbortableSingleFlight<Key, Value>(
     if (job.work) {
       job.detach = observe<Value>(job.work, result => {
         if (!job.pinned) pending.delete(key)
-        calls.forEach(call => call(result))
+        calls.forEach(call => call(undefined, result))
         calls.clear()
       })
       job.work = undefined
@@ -69,14 +70,11 @@ export function createAbortableSingleFlight<Key, Value>(
 
   const listen = (key: Key, job: Flight<Value>, calls: Calls<Value>, input?: AbortSignal) =>
     new Promise<Value>((resolve, reject) => {
-      const done = (result: Outcome<Value>) => {
-        input?.removeEventListener('abort', leave)
-        return 'error' in result ? reject(result.error) : resolve(result.value)
-      }
-      const leave = () => {
-        if (!input?.aborted || !calls.delete(done)) return
-        input.removeEventListener('abort', leave)
-        const reason = input.reason
+      const done = (_event: Event | undefined, result?: Outcome<Value>) => {
+        if (!result && (!input?.aborted || !calls.delete(done))) return
+        input?.removeEventListener('abort', done)
+        if (result) return 'error' in result ? reject(result.error) : resolve(result.value)
+        const reason = input!.reason
         reject(reason)
         if (!job.pinned && !calls.size) {
           pending.delete(key)
@@ -84,7 +82,7 @@ export function createAbortableSingleFlight<Key, Value>(
           job.ctrl.abort(reason)
         }
       }
-      input?.addEventListener('abort', leave)
+      input?.addEventListener('abort', done)
       calls.add(done)
     })
 

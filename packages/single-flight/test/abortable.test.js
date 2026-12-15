@@ -275,3 +275,63 @@ test('a failed operation without caller signals releases its key before a retry'
   await assert.rejects(joined, error => error === failure)
   assert.equal(await retry, 'fresh')
 })
+
+test('synthetic abort events with result fields cannot settle a client', async () => {
+  const flights = createAbortableSingleFlight()
+  const gate = Promise.withResolvers()
+  const input = new AbortController()
+  const first = flights.run(1, () => gate.promise, input.signal)
+  const second = flights.run(1, assert.fail)
+  const event = Object.assign(new globalThis.Event('abort'), { value: 1, error: 'synthetic' })
+  input.signal.dispatchEvent(event)
+  assert.equal(getEventListeners(input.signal, 'abort').length, 1)
+  await undefined
+  input.abort(null)
+  assert.equal(getEventListeners(input.signal, 'abort').length, 0)
+  assert.equal(flights.getSignal(1).aborted, false)
+  gate.resolve(event)
+  const [cancelled, completed] = await Promise.allSettled([first, second])
+  assert.deepEqual(cancelled, { status: 'rejected', reason: null })
+  assert.equal(completed.status, 'fulfilled')
+  assert.equal(completed.value, event)
+})
+
+test('client delivery preserves falsy outcomes and event identity', async () => {
+  for (const payload of [undefined, null, false, 0, '', new globalThis.Event('abort')]) {
+    for (const reject of [true, false]) {
+      const input = new AbortController()
+      const flights = createAbortableSingleFlight(() => {
+        if (reject) throw payload
+        return payload
+      })
+      const results = await Promise.allSettled([flights.run(1, input.signal), flights.run(1)])
+      for (const result of results) {
+        assert.equal(result.status, reject ? 'rejected' : 'fulfilled')
+        assert.equal(reject ? result.reason : result.value, payload)
+      }
+      assert.equal(getEventListeners(input.signal, 'abort').length, 0)
+      assert.equal(flights.getSignal(1), undefined)
+    }
+  }
+})
+
+test('resolving a client can cancel a later observer during delivery', async () => {
+  const input = new AbortController()
+  const flights = createAbortableSingleFlight()
+  const value = {
+    get then() {
+      // The resolver reads then again for each client after the key is released.
+      if (!flights.getSignal(1)) input.abort('during delivery')
+      return undefined
+    },
+  }
+  const first = flights.run(1, () => value, new AbortController().signal)
+  const second = flights.run(1, assert.fail, input.signal)
+  const third = flights.run(1, assert.fail)
+  const results = await Promise.allSettled([first, second, third])
+  assert.equal(results[0].value, value)
+  assert.deepEqual(results[1], { status: 'rejected', reason: 'during delivery' })
+  assert.equal(results[2].value, value)
+  assert.equal(getEventListeners(input.signal, 'abort').length, 0)
+  assert.equal(await flights.run(1, () => 42), 42)
+})

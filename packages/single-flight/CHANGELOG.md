@@ -1,5 +1,10 @@
 # SingleFlight
 
+## 0.1.3
+
+- Release the basic operation callback after it returns, so a long-running promise can release data captured by the callback.
+- Use one callback per Abortable observer for both cancellation and completion. Each caller still gets an independent promise.
+
 ## 0.1.2
 
 - Delay allocating the listener set until the first caller with an abort signal joins. Each call still gets its own promise.
