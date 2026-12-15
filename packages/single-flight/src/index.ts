@@ -22,33 +22,36 @@ export function createSingleFlight<Key, Value>(): SingleFlight<Key, Value>
 export function createSingleFlight<Args extends Arguments, Value>(
   operation?: (...args: Args) => Value | PromiseLike<Value>,
 ) {
+  // begin always passes a callback. execute waits for publication before calling
+  // it, then drops the reference so pending work can release the caller's data.
   type Start = () => Value | PromiseLike<Value>
-  const pending = new Map<Args[0], Promise<Value>>()
+  const jobs = new Map<Args[0], Promise<Value>>()
 
   function begin(key: Args[0], start: Start) {
     const result = execute(key, start)
-    pending.set(key, result)
+    jobs.set(key, result)
     return result
   }
 
-  async function execute(key: Args[0], start: Start) {
-    // Publish before re-entry.
+  async function execute(key: Args[0], start: Start | undefined) {
     await undefined
     try {
-      return await start()
+      const value = start!()
+      start = undefined
+      return await value
     } finally {
-      pending.delete(key)
+      jobs.delete(key)
     }
   }
 
   if (operation === undefined) {
-    return { run: (key: Args[0], start: Start) => pending.get(key) ?? begin(key, start) }
+    return { run: (key: Args[0], start: Start) => jobs.get(key) ?? begin(key, start) }
   }
   if (typeof operation !== 'function') throw new TypeError('Expected an operation')
   return {
     run(...args: Args) {
       if (args.length > 1) return Promise.reject(new TypeError('Expected at most one key'))
-      return pending.get(args[0]) ?? begin(args[0], () => operation(...args))
+      return jobs.get(args[0]) ?? begin(args[0], () => operation(...args))
     },
   }
 }

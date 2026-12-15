@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
+import { createSingleFlight } from '@akariworks/single-flight'
 import { createAbortableSingleFlight } from '@akariworks/single-flight/abortable'
 
 async function abandonFlight() {
@@ -44,6 +45,19 @@ async function leaveSharedFlight() {
   return { flights, remaining, callerSignal: new WeakRef(owner.signal) }
 }
 
+function startBasic(flights, key, work) {
+  const payload = { key }
+  const callback = () => {
+    assert.equal(payload.key, key)
+    return work
+  }
+  const result = flights.run(key, callback)
+  return { key, result, callback: new WeakRef(callback), payload: new WeakRef(payload) }
+}
+
+const basic = createSingleFlight()
+const gate = Promise.withResolvers()
+const pending = Array.from({ length: 100 }, (_, key) => startBasic(basic, key, gate.promise))
 const shared = await Promise.all(Array.from({ length: 100 }, leaveSharedFlight))
 const samples = await Promise.all(Array.from({ length: 100 }, abandonFlight))
 for (let i = 0; i < 5; i++) {
@@ -69,3 +83,11 @@ for (const sample of shared) {
 }
 console.log('Retained after cancellation', survivors)
 assert.deepEqual(survivors, { callerSignals: 0, keys: 0, unrelatedKeys: 0, sharedSignals: 0 })
+
+// The callbacks should be collectible while their work and exact public promises remain live.
+for (const { key, result } of pending) assert.equal(basic.run(key, assert.fail), result)
+const callbacks = { callbacks: retained(pending, 'callback'), payloads: retained(pending, 'payload') }
+console.log('Retained while awaiting work', callbacks)
+assert.deepEqual(callbacks, { callbacks: 0, payloads: 0 })
+gate.resolve(42)
+assert.ok((await Promise.all(pending.map(sample => sample.result))).every(value => value === 42))
