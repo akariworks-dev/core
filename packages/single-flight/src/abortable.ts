@@ -11,13 +11,17 @@ export type BoundAbortableSingleFlight<Key, Value> = Inspection<Key> & {
 }
 
 type Outcome<Value> = { value: Value } | { error: unknown }
+type Calls<Value> = Set<(outcome: Outcome<Value>) => void>
 type Flight<Value> = {
-  readonly controller: AbortController
-  readonly detach: () => void
-  readonly listeners: Set<(outcome: Outcome<Value>) => void>
+  readonly ctrl: AbortController
+  detach: (() => void) | undefined
+  readonly work: Promise<Value>
+  /** The first caller has no signal and owns cleanup until settlement. */
+  readonly pinned: boolean
+  /** Once a signal joins, route all later calls through this set to preserve order. */
+  calls: Calls<Value> | undefined
 }
 
-// Work may outlive the flight.
 function observe<Value>(work: Promise<Value>, finish: ((outcome: Outcome<Value>) => void) | undefined) {
   void work.then(value => finish?.({ value }), error => finish?.({ error }))
   return () => { finish = undefined }
@@ -29,62 +33,60 @@ export function createAbortableSingleFlight<Key, Result>(
 ): BoundAbortableSingleFlight<Key, Awaited<Result>>
 export function createAbortableSingleFlight<Key, Value>(): AbortableSingleFlight<Key, Value>
 export function createAbortableSingleFlight<Key, Value>(
-  operation?: (key: Key, signal: AbortSignal) => Value | PromiseLike<Value>,
+  load?: (key: Key, signal: AbortSignal) => Value | PromiseLike<Value>,
 ) {
   const pending = new Map<Key, Flight<Value>>()
-  const getSignal = (key: Key) => pending.get(key)?.controller.signal
-
-  function begin(key: Key, start: Start<Value>): Flight<Value> {
-    const controller = new AbortController()
-    const work = Promise.resolve().then(() => {
-      const { signal } = controller
-      signal.throwIfAborted()
-      return start(signal)
-    })
-    const flight: Flight<Value> = { controller, listeners: new Set(), detach: observe<Value>(work, finish) }
-    pending.set(key, flight)
-
-    function finish(outcome: Outcome<Value>) {
-      if (pending.get(key) !== flight) return
-      pending.delete(key)
-      for (const listener of flight.listeners) listener(outcome)
-      flight.listeners.clear()
-    }
-
-    return flight
-  }
+  const getSignal = (key: Key) => pending.get(key)?.ctrl.signal
 
   function run(key: Key, start: Start<Value>, signal?: AbortSignal): Promise<Value> {
-    return new Promise((resolve, reject) => {
-      signal?.throwIfAborted()
-      const flight = pending.get(key) ?? begin(key, start)
-      function complete(outcome: Outcome<Value>) {
-        signal?.removeEventListener('abort', leave)
-        if ('error' in outcome) reject(outcome.error)
-        else resolve(outcome.value)
+    if (signal?.aborted) return Promise.reject(signal.reason)
+    let job = pending.get(key)
+    if (!job) {
+      const ctrl = new AbortController()
+      const work = Promise.resolve().then(() => {
+        ctrl.signal.throwIfAborted()
+        return start(ctrl.signal)
+      })
+      job = { ctrl, work, pinned: !signal, calls: undefined, detach: undefined }
+      pending.set(key, job)
+      if (!signal) {
+        const clear = () => pending.delete(key)
+        void work.then(clear, clear)
       }
-      function leave() {
-        if (!signal?.aborted || !flight.listeners.delete(complete)) return
+    }
+    if (!job.calls && !signal) return job.work.then()
+    const calls = job.calls ??= new Set()
+    job.detach ??= observe<Value>(job.work, outcome => {
+      if (!job.pinned) pending.delete(key)
+      calls.forEach(call => call(outcome))
+    })
+    return listen(key, job, calls, signal)
+  }
+
+  function listen(key: Key, job: Flight<Value>, calls: Calls<Value>, signal?: AbortSignal) {
+    return new Promise<Value>((resolve, reject) => {
+      const complete = (outcome: Outcome<Value>) => {
+        signal?.removeEventListener('abort', leave)
+        return 'error' in outcome ? reject(outcome.error) : resolve(outcome.value)
+      }
+      const leave = () => {
+        if (!signal?.aborted || !calls.delete(complete)) return
         signal.removeEventListener('abort', leave)
-        const reason = signal.reason
+        const { reason } = signal
         reject(reason)
-        if (flight.listeners.size === 0) {
-          // Abort handlers can re-enter.
+        if (!job.pinned && !calls.size) {
           pending.delete(key)
-          flight.detach()
-          flight.controller.abort(reason)
+          job.detach!()
+          job.ctrl.abort(reason)
         }
       }
       signal?.addEventListener('abort', leave)
-      flight.listeners.add(complete)
+      calls.add(complete)
     })
   }
 
   if (arguments.length > 1) throw new TypeError('Expected at most one operation')
-  if (operation === undefined) return { run, getSignal }
-  if (typeof operation !== 'function') throw new TypeError('Expected an operation')
-  return {
-    run: (key: Key, signal?: AbortSignal) => run(key, shared => operation(key, shared), signal),
-    getSignal,
-  }
+  if (load === undefined) return { run, getSignal }
+  if (typeof load !== 'function') throw new TypeError('Expected an operation')
+  return { run: (key: Key, signal?: AbortSignal) => run(key, shared => load(key, shared), signal), getSignal }
 }

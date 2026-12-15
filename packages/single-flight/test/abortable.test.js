@@ -211,3 +211,67 @@ test('an abandoned success cannot evict or resolve its pending replacement', asy
   next.resolve('new')
   assert.deepEqual(await Promise.all([replacement, joined]), ['new', 'new'])
 })
+
+test('new callers can join after the first caller leaves', async () => {
+  const { run, getSignal } = createAbortableSingleFlight()
+  const work = Promise.withResolvers()
+  const owner = new AbortController()
+  const first = run('item', () => work.promise, owner.signal)
+  const second = run('item', assert.fail)
+  const shared = getSignal('item')
+  await Promise.resolve()
+
+  owner.abort()
+  await assert.rejects(first, { name: 'AbortError' })
+  const third = run('item', assert.fail)
+  assert.equal(getSignal('item'), shared)
+  assert.equal(shared.aborted, false)
+
+  work.resolve(42)
+  assert.deepEqual(await Promise.all([second, third]), [42, 42])
+  assert.equal(getSignal('item'), undefined)
+})
+
+test('callers keep their registration order when a cancellable caller joins', async () => {
+  const { run } = createAbortableSingleFlight()
+  const owner = new AbortController()
+  const order = []
+  const first = run('item', () => 42)
+  const second = run('item', assert.fail, owner.signal)
+  const last = run('item', assert.fail)
+  assert.notEqual(first, last)
+
+  await Promise.all([
+    first.then(() => order.push('first')),
+    second.then(() => order.push('second')),
+    last.then(() => order.push('last')),
+  ])
+  assert.deepEqual(order, ['first', 'second', 'last'])
+  assert.deepEqual(getEventListeners(owner.signal, 'abort'), [])
+})
+
+test('callers without signals stay active after the last cancellable caller leaves', async () => {
+  const { run, getSignal } = createAbortableSingleFlight()
+  const owner = new AbortController()
+  const value = { id: 1 }
+  const first = run('item', () => value)
+  const shared = getSignal('item')
+  const leaving = run('item', assert.fail, owner.signal)
+
+  owner.abort('left')
+  assert.equal(getSignal('item'), shared)
+  assert.equal(shared.aborted, false)
+  await assert.rejects(leaving, reason => reason === 'left')
+  assert.equal(await first, value)
+  assert.equal(getSignal('item'), undefined)
+})
+
+test('a failed operation without caller signals releases its key before a retry', async () => {
+  const { run } = createAbortableSingleFlight()
+  const failure = new Error('offline')
+  const first = run('item', () => { throw failure })
+  const joined = run('item', assert.fail)
+  const retry = first.catch(() => run('item', () => 'fresh'))
+  await assert.rejects(joined, error => error === failure)
+  assert.equal(await retry, 'fresh')
+})
