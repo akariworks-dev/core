@@ -20,5 +20,7 @@ jobs:
           package-manager-cache: false
       - run: npm run setup
       - run: npm run check
+      - run: node scripts/launch-check.mjs
+      - run: bash scripts/test-release.sh
       - name: Compare package sizes with npm
         run: node scripts/size-report.mjs >> "$GITHUB_STEP_SUMMARY"

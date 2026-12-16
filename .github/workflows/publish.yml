@@ -8,6 +8,7 @@ on:
         required: true
         options:
           - queue
+          - key
           - single-flight
       version:
         description: Exact package version on main
@@ -36,7 +37,7 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           VERSION: ${{ inputs.version }}
         run: |
-          [[ "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
+          [[ "$PACKAGE" == key || "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           test "$VERSION" = "$(node -p "require('./packages/' + process.env.PACKAGE + '/package.json').version")"
       - run: npm run setup

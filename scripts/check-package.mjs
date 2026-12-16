@@ -17,6 +17,12 @@ check('queue', {
   readme: 6144, declarations: 2048, javascript: 1408, retention: 'check-queue-retention.mjs',
 })
 
+check('key', {
+  entries: ['index'], suites: ['key'],
+  examples: ['catalog'], exampleCount: 5,
+  readme: 4096, declarations: 1536, javascript: 4224, retention: 'check-key-retention.mjs',
+})
+
 function check(slug, spec) {
   const dir = resolve('packages', slug)
   const manifest = JSON.parse(read(join(dir, 'package.json')))
@@ -38,7 +44,12 @@ function check(slug, spec) {
   }
   const destination = resolve('artifacts')
   mkdirSync(destination, { recursive: true })
-  const [pack] = JSON.parse(npm(dir, 'pack', '--json', '--pack-destination', destination))
+  // npm 11 returns an array and npm 12 keys the records by package name.
+  const packs = Object.values(JSON.parse(npm(dir, 'pack', '--json', '--pack-destination', destination)))
+  assert.equal(packs.length, 1)
+  const [pack] = packs
+  assert.equal(pack.name, manifest.name)
+  assert.equal(pack.version, manifest.version)
   const archive = join(destination, pack.filename)
   assert.equal(pack.filename, 'akariworks-' + slug + '-' + manifest.version + '.tgz')
   const expected = ['LICENSE', 'README.md', 'package.json']

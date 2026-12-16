@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The exact archive built by the read-only verification job is the only input.
 set -euo pipefail
-[[ "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
+[[ "$PACKAGE" == key || "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 tag="$PACKAGE@$VERSION"
 file="akariworks-$PACKAGE-$VERSION.tgz"
@@ -10,7 +10,28 @@ repo=akariworks-dev/core
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 hash() { printf 'sha512-'; openssl dgst -sha512 -binary "$1" | openssl base64 -A; }
+tarball="https://registry.npmjs.org/@akariworks/$PACKAGE/-/$PACKAGE-$VERSION.tgz"
 metadata() { curl -sS --retry 2 --max-time 30 -o "$temp/meta" -w '%{http_code}' "$registry"; }
+
+# A successful publish can precede both public metadata and archive availability.
+# Retry only reads. The 404 decision in the publish job stays separate.
+wait_for_npm() {
+  local url=$1 output=$2 kind=$3 attempt status
+  for attempt in {1..61}; do
+    status=$(curl -sSL --retry 3 --max-time 30 -o "$output" -w '%{http_code}' "$url")
+    case "$status" in
+      200) return 0 ;;
+      404) ;;
+      *) echo "npm $kind for $tag returned HTTP $status" >&2; return 1 ;;
+    esac
+    if [[ "$attempt" != 61 ]]; then
+      echo "Waiting for npm $kind for $tag (HTTP 404, attempt $attempt)" >&2
+      sleep 10
+    fi
+  done
+  echo "npm $kind for $tag unavailable after 61 attempts" >&2
+  return 1
+}
 match_npm() {
   test "$(jq -er .dist.integrity "$temp/meta")" = "$(hash "$file")" || { echo "npm integrity mismatch for $tag"; exit 1; }
 }
@@ -23,14 +44,9 @@ case "$1" in
     esac
     ;;
   release)
-    for i in {1..12}; do
-      status=$(metadata)
-      [[ "$status" == 200 ]] && break
-      sleep 5
-    done
-    test "$status" = 200
+    wait_for_npm "$registry" "$temp/meta" metadata
     match_npm
-    curl -fsSL --retry 3 "https://registry.npmjs.org/@akariworks/$PACKAGE/-/$PACKAGE-$VERSION.tgz" -o "$temp/npm"
+    wait_for_npm "$tarball" "$temp/npm" archive
     cmp "$file" "$temp/npm"
     # Never move an existing tag or overwrite a published asset.
     if gh api "repos/$repo/git/ref/tags/$tag" > "$temp/ref" 2>"$temp/error"; then
@@ -54,8 +70,8 @@ case "$1" in
     echo "Verified $tag $(hash "$file")"
     ;;
   verify)
-    test "$(metadata)" = 200
-    curl -fsSL --retry 3 "https://registry.npmjs.org/@akariworks/$PACKAGE/-/$PACKAGE-$VERSION.tgz" -o "$temp/$file"
+    wait_for_npm "$registry" "$temp/meta" metadata
+    wait_for_npm "$tarball" "$temp/$file" archive
     curl -fsSL --retry 3 "https://github.com/$repo/releases/download/$PACKAGE%40$VERSION/$file" -o "$temp/github.tgz"
     cp "scripts/smoke-$PACKAGE.mjs" "$temp/smoke.mjs"
     cd "$temp"
