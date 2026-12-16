@@ -1,0 +1,53 @@
+{
+  "name": "@akariworks/key",
+  "version": "0.1.0",
+  "description": "Create stable, reversible IDs from structured keys and match whole prefixes.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node ./node_modules/typescript-compiler/bin/tsc -p tsconfig.build.json",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "lint": "eslint .",
+    "typecheck": "node ./node_modules/typescript-compiler/bin/tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "fast-check": "4.11.0",
+    "typescript": "6.0.3",
+    "typescript-compiler": "npm:typescript@7.1.1-rc",
+    "typescript-eslint": "8.74.0"
+  },
+  "author": "AKARI Works (https://akariworks.dev/)",
+  "license": "MIT",
+  "sideEffects": false,
+  "homepage": "https://akariworks.dev/core/key/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akariworks-dev/core.git",
+    "directory": "packages/key"
+  },
+  "bugs": {
+    "url": "https://github.com/akariworks-dev/core/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "akariworks",
+    "typescript",
+    "cache",
+    "query-key",
+    "serialization",
+    "prefix"
+  ]
+}

@@ -80,6 +80,20 @@ await Promise.all([draft, publish])
 console.log(log) // ['draft', 'published']
 ```
 
+## <img src="assets/key-icon.svg" width="26" height="26" alt="" align="absmiddle"> Key
+
+[Guide](https://akariworks.dev/core/key/) · [API](packages/key/README.md) · [Changelog](packages/key/CHANGELOG.md)
+
+Use the same cache entry for equivalent requests, even when object fields arrive in a different order. IDs are readable. Keep secrets out of keys.
+
+```ts
+import { hashKey, createKeyMatcher } from '@akariworks/key'
+
+const id = hashKey(['products', { page: 1, limit: 20 }])
+console.log(id === hashKey(['products', { limit: 20, page: 1 }])) // true
+console.log(createKeyMatcher(['products'])(id)) // true
+```
+
 ## Development
 
 Use Node.js 24 and npm. From the repository root, run the following commands.
