@@ -45,6 +45,23 @@ test('omitting an optional key shares the undefined flight before defaults apply
   assert.deepEqual(await Promise.all([first, explicit, pages.run(2)]), [1, 1, 2])
 })
 
+test('bound calls preserve the first argument list and pass callable keys as data', async () => {
+  const { run } = createSingleFlight(function (...args) {
+    assert.equal(this, undefined)
+    return args
+  })
+  const omitted = run()
+  assert.equal(run(undefined), omitted)
+  assert.deepEqual(await omitted, [])
+  const explicit = run(undefined)
+  assert.equal(run(), explicit)
+  assert.deepEqual(await explicit, [undefined])
+  const key = () => assert.fail('called the key')
+  const pending = run(key)
+  assert.equal(run(key), pending)
+  assert.deepEqual(await pending, [key])
+})
+
 test('a bound operation cannot accidentally group calls by only the first of several inputs', async () => {
   assert.throws(() => createSingleFlight(null), TypeError)
   const { run } = createSingleFlight(assert.fail)

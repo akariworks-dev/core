@@ -1,5 +1,9 @@
 # SingleFlight
 
+## 0.1.4
+
+- Pass arguments directly to the bound operation in the basic SingleFlight API. This avoids creating a wrapper function for each new flight and preserves the difference between an omitted key and an explicit `undefined`.
+
 ## 0.1.3
 
 - Release the basic operation callback after it returns, so a long-running promise can release data captured by the callback.
