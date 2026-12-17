@@ -52,3 +52,15 @@ createSingleFlight((page = 1, size = 10) => page * size)
 void [nextPage, wrongPage]
 
 export const profiles = createSingleFlight(async (id: number) => ({ id, active: true }))
+
+const choose = (byPage: boolean) => createSingleFlight(byPage
+  ? (page = 1) => page.toFixed()
+  : (name = 'Tea') => name.toLowerCase())
+choose(true).run()
+// @ts-expect-error The selected loader might require a string.
+choose(true).run(3)
+const costs = createSingleFlight<string, Promise<number>>()
+costs.run('tea', async () => 1).then(price => price.toFixed())
+// @ts-expect-error Native promises deliver the recursively awaited value.
+costs.run('tea', async () => 1).then(price => price.then(Number))
+export { createSingleFlight }

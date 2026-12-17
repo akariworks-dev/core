@@ -9,7 +9,7 @@ const read = file => readFileSync(file, 'utf8')
 check('single-flight', {
   entries: ['index', 'abortable'], suites: ['single-flight', 'abortable'],
   examples: ['quick-start', 'cancel'], exampleCount: 7,
-  readme: 8192, declarations: 4096, javascript: 3456, retention: 'check-retention.mjs',
+  readme: 8192, declarations: 4096, javascript: 5376, retention: 'check-retention.mjs',
 })
 check('queue', {
   entries: ['index'], suites: ['queue'],

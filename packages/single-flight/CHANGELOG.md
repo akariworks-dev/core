@@ -1,5 +1,12 @@
 # SingleFlight
 
+## 0.2.0
+
+- Breaking change for the abortable entry. Both bound and per-call loaders receive one `{ key, shared }` context. Replace `getSignal(key)` with `join` when starting or joining work. See the [migration guide](README.md#migration-from-014).
+- Use `run` for a native promise or `join` for an awaitable handle with the caller's `result` and the transport's `shared` signal.
+- Reject a caller joining its own operation with that operation's shared signal. Release per-call loader references after startup.
+- Infer recursively awaited results and restrict keys to those accepted by every possible bound loader. The basic runtime is unchanged.
+
 ## 0.1.4
 
 - Pass arguments directly to the bound operation in the basic SingleFlight API. This avoids creating a wrapper function for each new flight and preserves the difference between an omitted key and an explicit `undefined`.
