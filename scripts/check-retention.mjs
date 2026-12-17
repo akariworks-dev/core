@@ -10,21 +10,19 @@ async function abandonFlight() {
   const owner = new AbortController()
   const upstream = new Promise(() => {})
   let started = false
-  const call = flights.run(key, () => {
+  const { result: call, shared: sharedSignal } = flights.join(key, () => {
     started = true
     return upstream
   }, owner.signal)
-  const sharedSignal = flights.getSignal(key)
-  flights.run(otherKey, () => new Promise(() => {}))
+  const other = flights.join(otherKey, () => new Promise(() => {}))
 
   // Cancelling before the operation starts would bypass the retention bug.
   await setImmediate()
   assert.ok(started)
   owner.abort()
   await assert.rejects(call, { name: 'AbortError' })
-  assert.equal(flights.getSignal(key), undefined)
   assert.ok(sharedSignal.aborted)
-  assert.ok(flights.getSignal(otherKey))
+  assert.ok(other.shared)
 
   return {
     upstream,
@@ -38,11 +36,11 @@ async function leaveSharedFlight() {
   const flights = createAbortableSingleFlight()
   const owner = new AbortController()
   const first = flights.run('shared', () => new Promise(() => {}), owner.signal)
-  const remaining = flights.run('shared', assert.fail)
+  const { result: remaining, shared } = flights.join('shared', assert.fail)
   await setImmediate()
   owner.abort()
   await assert.rejects(first, { name: 'AbortError' })
-  return { flights, remaining, callerSignal: new WeakRef(owner.signal) }
+  return { flights, remaining, shared, callerSignal: new WeakRef(owner.signal) }
 }
 
 function startBasic(flights, key, work) {
@@ -78,7 +76,7 @@ const survivors = {
 // Keep the unfinished operations reachable through the last collection.
 for (const sample of samples) assert.ok(sample.upstream instanceof Promise)
 for (const sample of shared) {
-  assert.equal(sample.flights.getSignal('shared').aborted, false)
+  assert.equal(sample.shared.aborted, false)
   assert.ok(sample.remaining instanceof Promise)
 }
 console.log('Retained after cancellation', survivors)

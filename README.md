@@ -51,10 +51,10 @@ Both entries are ES2022 modules with TypeScript declarations and zero runtime de
 <details>
 <summary>Install from GitHub Releases</summary>
 
-Install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.1.1).
+Install the exact archive from [GitHub Releases](https://github.com/akariworks-dev/core/releases/tag/single-flight%400.2.0).
 
 ```sh
-npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.1.1/akariworks-single-flight-0.1.1.tgz
+npm install https://github.com/akariworks-dev/core/releases/download/single-flight%400.2.0/akariworks-single-flight-0.2.0.tgz
 ```
 
 </details>

@@ -1,18 +1,23 @@
-export type SingleFlight<Key, Value> = {
-  /** Join the pending promise for this key or start a new operation. */
-  readonly run: (key: Key, operation: () => Value | PromiseLike<Value>) => Promise<Value>
+export type SingleFlight<Key, Result> = {
+  /** Share the same pending promise. Only the first operation runs for this key. */
+  readonly run: (key: Key, operation: () => Result | PromiseLike<Result>) => Promise<Awaited<Result>>
 }
 
 type Arguments = [key?: unknown]
 
 export type BoundSingleFlight<Args extends Arguments, Value> = {
+  /** Share the same pending promise. Key lookup precedes parameter defaults. */
   readonly run: (...args: Args) => Promise<Value>
 }
 
 // A context with no parameter lets TypeScript infer the key from an inline default.
+// Distribute over loaders so callers can pass only keys accepted by every alternative.
+/** Bind a loader with no required key. Omitted and explicit undefined share a flight. */
 export function createSingleFlight<Operation extends () => unknown>(
   operation: Operation & (Parameters<Operation> extends Arguments ? unknown : never),
-): BoundSingleFlight<Parameters<Operation>, Awaited<ReturnType<Operation>>>
+): Operation extends () => infer Result
+  ? BoundSingleFlight<Parameters<Operation>, Awaited<Result>>
+  : never
 /** Infer the key and resolved value from a single operation. */
 export function createSingleFlight<Args extends Arguments, Result>(
   operation: (...args: Args) => Result,

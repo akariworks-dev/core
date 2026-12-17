@@ -1,7 +1,7 @@
-import { createAbortableSingleFlight } from
+import { createAbortableSingleFlight, type FlightContext } from
   '@akariworks/single-flight/abortable'
 
-const load = createAbortableSingleFlight(async (id: number, signal) => {
+const load = createAbortableSingleFlight(async ({ key: id, shared: signal }: FlightContext<number>) => {
   const response = await fetch('/profiles/' + id, { signal })
   return response.text()
 })

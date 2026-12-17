@@ -1,6 +1,6 @@
 {
   "name": "@akariworks/single-flight",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Share one in-flight promise per key across concurrent TypeScript or JavaScript calls.",
   "type": "module",
   "exports": {
