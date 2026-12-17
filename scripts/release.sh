@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The exact archive built by the read-only verification job is the only input.
 set -euo pipefail
-[[ "$PACKAGE" == subscription || "$PACKAGE" == key || "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
+[[ "$PACKAGE" == batch || "$PACKAGE" == subscription || "$PACKAGE" == key || "$PACKAGE" == queue || "$PACKAGE" == single-flight ]] || exit 1
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 tag="$PACKAGE@$VERSION"
 file="akariworks-$PACKAGE-$VERSION.tgz"

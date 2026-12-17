@@ -113,6 +113,32 @@ prices.emit(42)
 stop()
 ```
 
+## <img src="assets/batch-icon.svg" width="26" height="26" alt="" align="absmiddle"> Batch
+
+[Interactive guide](https://akariworks.dev/core/batch/) · [API](packages/batch/README.md) · [Changelog](packages/batch/CHANGELOG.md)
+
+Update a cart twice and render the final total once. Each pending callback keeps its first place in the queue.
+
+```sh
+npm install @akariworks/batch
+```
+
+```ts
+import { createBatcher } from '@akariworks/batch'
+
+const { batch, schedule } = createBatcher()
+let total = 0
+const render = () => console.log(total)
+batch(() => {
+  total += 10
+  schedule(render)
+  batch(() => {
+    total += 5
+    schedule(render)
+  })
+}) // 15
+```
+
 ## Development
 
 Use Node.js 24 and npm. From the repository root, run the following commands.
