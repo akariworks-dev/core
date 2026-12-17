@@ -8,11 +8,11 @@ async function get(url) {
 }
 console.log('| Package | Latest | JS (B) | Types (B) | README (B) | Archive (B) |')
 console.log('| --- | --- | --- | --- | --- | --- |')
-for(const slug of ['queue','single-flight','key']){
+for(const slug of ['queue','single-flight','key','subscription']){
   const next=JSON.parse(readFileSync('artifacts/'+slug+'.json'))
   const registry='https://registry.npmjs.org/@akariworks/'+slug
   const response=await fetch(registry+'/latest',{signal:AbortSignal.timeout(20000)})
-  if(response.status===404 && slug==='key'){
+  if(response.status===404 && slug==='subscription'){
     console.log('| '+[slug,'unpublished',next.javascript,next.declarations,next.readme,next.packed].join(' | ')+' |')
     continue
   }
@@ -22,7 +22,8 @@ for(const slug of ['queue','single-flight','key']){
   const input=Buffer.from(await (await get(file)).arrayBuffer())
   if(latest.dist.integrity!=='sha512-'+createHash('sha512').update(input).digest('base64'))throw Error(file)
   const bytes=glob=>execFileSync('tar',['-xzOf','-',...glob.map(path=>'package/'+path)],{input}).length
-  const names=slug==='single-flight'?['index','abortable']:['index']
+  const names=slug==='single-flight'?['index','abortable']
+    :slug==='subscription'?['index','reader','scope','wait-for']:['index']
   const dist=ext=>bytes(names.map(n=>'dist/'+n+ext))
   const diff=(after,before)=>after+' ('+(after>=before?'+':'')+(after-before)+')'
   console.log('| '+[slug,latest.version,diff(next.javascript,dist('.js')),diff(next.declarations,dist('.d.ts')),diff(next.readme,bytes(['README.md'])),diff(next.packed,input.length)].join(' | ')+' |')

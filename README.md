@@ -94,6 +94,25 @@ console.log(id === hashKey(['products', { limit: 20, page: 1 }])) // true
 console.log(createKeyMatcher(['products'])(id)) // true
 ```
 
+## <img src="assets/subscription-icon.svg" width="26" height="26" alt="" align="absmiddle"> Subscription
+
+[Guide](https://akariworks.dev/core/subscription/) · [API](packages/subscription/README.md) · [Changelog](packages/subscription/CHANGELOG.md)
+
+Deliver each change in registration order. Each listener gets its own unsubscribe function.
+
+```sh
+npm install @akariworks/subscription
+```
+
+```ts
+import { createSubscription } from '@akariworks/subscription'
+
+const prices = createSubscription<number>()
+const stop = prices.subscribe(price => console.log(price))
+prices.emit(42)
+stop()
+```
+
 ## Development
 
 Use Node.js 24 and npm. From the repository root, run the following commands.

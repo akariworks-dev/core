@@ -23,6 +23,12 @@ check('key', {
   readme: 4096, declarations: 1536, javascript: 4224, retention: 'check-key-retention.mjs',
 })
 
+check('subscription', {
+  entries: ['index', 'scope', 'reader', 'wait-for'], suites: ['subscription', 'scope', 'reader', 'wait-for'],
+  examples: ['connectivity'], exampleCount: 7,
+  readme: 8192, declarations: 3072, packed: 7680, javascript: 8704, retention: 'check-subscription-retention.mjs',
+})
+
 function check(slug, spec) {
   const dir = resolve('packages', slug)
   const manifest = JSON.parse(read(join(dir, 'package.json')))
@@ -61,6 +67,7 @@ function check(slug, spec) {
   }
   assert.deepEqual(manifest.exports, entries)
   assert.deepEqual(pack.files.map(file => file.path).sort(), expected.sort())
+  if (spec.packed) assert.ok(pack.size <= spec.packed, slug + " archive exceeds " + spec.packed)
   const files = pack.files
   const size = suffix => files.filter(f => f.path.endsWith(suffix)).reduce((n,f) => n + f.size, 0)
   const sizes = {javascript:size('.js'), declarations:size('.d.ts'), readme:size('README.md')}
@@ -90,8 +97,11 @@ function check(slug, spec) {
 
   const types = spec.suites.map(name => name + '.types.ts')
   for (const file of types) {
-    const code = read(join(dir, 'test', file)).replace('../src/index.js', manifest.name)
-      .replace('../src/abortable.js', manifest.name + '/abortable')
+    let code = read(join(dir, 'test', file))
+    for (const entry of spec.entries) {
+      const target = entry === 'index' ? manifest.name : manifest.name + '/' + entry
+      code = code.replaceAll('../src/' + entry + '.js', target)
+    }
     writeFileSync(join(consumer, file), code)
   }
   const examples = [

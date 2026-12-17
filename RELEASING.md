@@ -6,6 +6,7 @@ Each package has an independent version. A merge to main runs checks. Publishing
 | --- | --- | --- |
 | @akariworks/key | `npm run version:key -- patch` | `key@0.1.0` |
 | @akariworks/queue | `npm run version:queue -- patch` | `queue@0.1.0` |
+| @akariworks/subscription | `npm run version:subscription -- patch` | `subscription@0.1.0` |
 | @akariworks/single-flight | `npm run version:single-flight -- patch` | `single-flight@0.1.0` |
 
 1. Select the package and stable version. For a first release use the prepared version. Otherwise choose the appropriate version increment and update that package's changelog.

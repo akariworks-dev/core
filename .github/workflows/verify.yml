@@ -9,6 +9,7 @@ on:
         options:
           - queue
           - key
+          - subscription
           - single-flight
       version:
         description: Exact published version
