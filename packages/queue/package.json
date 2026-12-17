@@ -1,6 +1,6 @@
 {
   "name": "@akariworks/queue",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run asynchronous operations in submission order, globally or per key.",
   "type": "module",
   "exports": {

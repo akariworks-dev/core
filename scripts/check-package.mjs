@@ -13,8 +13,8 @@ check('single-flight', {
 })
 check('queue', {
   entries: ['index'], suites: ['queue'],
-  examples: ['drafts'], exampleCount: 6,
-  readme: 6144, declarations: 2048, javascript: 1408, retention: 'check-queue-retention.mjs',
+  examples: ['drafts'], exampleCount: 7,
+  readme: 8192, declarations: 2048, javascript: 1408, retention: 'check-queue-retention.mjs',
 })
 
 check('key', {
