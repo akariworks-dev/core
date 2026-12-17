@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 import fc from 'fast-check'
-import { createKeyedQueue, createQueue } from '@akariworks/queue'
+import { bindQueue, createKeyedQueue, createQueue } from '@akariworks/queue'
 
 test('every submission runs once in order and receives its own result', async () => {
   const { enqueue } = createQueue()
@@ -38,6 +39,21 @@ test('synchronous throws and rejected promises preserve the error and release th
   assert.equal(results[1].reason, failure)
   assert.deepEqual(results[2], { status: 'fulfilled', value: 0 })
   assert.equal(await queue.drain(), undefined)
+})
+
+test('a non-callable input fails at its turn and leaves later submissions usable', async () => {
+  const queue = createQueue()
+  const gate = Promise.withResolvers()
+  const earlier = queue.enqueue(() => gate.promise)
+  const invalid = queue.enqueue(Promise.resolve(1))
+  const later = queue.enqueue(() => 2)
+  let failed = false
+  const check = assert.rejects(invalid, TypeError).then(() => { failed = true })
+  await setImmediate()
+  assert.equal(failed, false)
+  gate.resolve()
+  await Promise.all([earlier, check])
+  assert.equal(await later, 2)
 })
 
 test('drain snapshots the submitted work, always fulfills and excludes future tasks', async () => {
@@ -187,22 +203,42 @@ test('throwing then getters and repeated settlement cannot break the next submis
   assert.equal(queue.hasPending(-0), false)
 })
 
-test('each key preserves its own order across mixed failures and delays', async () => {
-  const submission = fc.record({ key: fc.integer({ min: 0, max: 4 }), fail: fc.boolean(), delay: fc.nat(4) })
+test('direct and bound submissions share one order through failures, delays and checkpoints', async () => {
+  const submission = fc.record({
+    key: fc.integer({ min: 0, max: 4 }),
+    bound: fc.boolean(),
+    fail: fc.boolean(),
+    delay: fc.nat(4),
+    checkpoint: fc.boolean(),
+  })
   await fc.assert(fc.asyncProperty(fc.array(submission, { maxLength: 80 }), async tasks => {
     const queue = createKeyedQueue()
+    const views = Array.from({ length: 5 }, (_, key) => bindQueue(queue, key))
     const active = new Set()
     const starts = []
-    const results = await Promise.allSettled(tasks.map(({ key, fail, delay }, index) =>
-      queue.enqueue(key, async () => {
+    const finished = new Set()
+    const checks = []
+    const pending = tasks.map(({ key, bound, fail, delay, checkpoint }, index) => {
+      async function run() {
+        assert.equal(queue.hasPending(key), true)
         assert.equal(active.has(key), false)
         active.add(key)
         starts.push(index)
         for (let turn = 0; turn < delay; turn++) await Promise.resolve()
         active.delete(key)
+        finished.add(index)
         if (fail) throw index
         return index
-      })))
+      }
+      const result = bound ? views[key].enqueue(run) : queue.enqueue(key, run)
+      assert.equal(queue.hasPending(key), true)
+      if (checkpoint) {
+        const ready = bound ? queue.drain(key) : views[key].drain()
+        checks.push(ready.then(() => assert.equal(finished.has(index), true)))
+      }
+      return result
+    })
+    const [results] = await Promise.all([Promise.allSettled(pending), ...checks])
     assert.deepEqual(results, tasks.map(({ fail }, index) =>
       fail ? { status: 'rejected', reason: index } : { status: 'fulfilled', value: index }))
     for (const key of new Set(tasks.map(task => task.key))) {
@@ -244,4 +280,91 @@ test('a caller deadline leaves a running write in order and preserves a late fai
   await assert.rejects(saved, error => error === failure)
   await later
   assert.deepEqual(log, ['first', 'second'])
+})
+
+test('detached views follow the current tail even after idle and re-entry', async () => {
+  const queue = createKeyedQueue()
+  const { enqueue, hasPending } = queue
+  const key = () => {}
+  const view = bindQueue(queue, key)
+  const { enqueue: submit, drain } = bindQueue(queue, key)
+  assert.equal(hasPending(key), false)
+  const events = []
+  const first = submit(() => {
+    events.push('first')
+    view.enqueue(() => events.push('nested'))
+    throw 0
+  })
+  const second = enqueue(key, () => events.push('direct'))
+  await assert.rejects(first, error => error === 0)
+  await drain()
+  assert.equal(await second, 2)
+  assert.deepEqual(events, ['first', 'direct', 'nested'])
+  assert.equal(hasPending(key), false)
+  const gate = Promise.withResolvers()
+  const again = enqueue(key, () => gate.promise)
+  const last = submit(() => events.push('last'))
+  await bindQueue(queue, () => {}).enqueue(() => events.push('other'))
+  gate.resolve()
+  await Promise.all([again, last])
+  assert.deepEqual(events.slice(3), ['other', 'last'])
+})
+
+test('instrumenting one checkpoint cannot intercept another owner or a later write', async () => {
+  const queue = createKeyedQueue()
+  const view = bindQueue(queue, 'draft')
+  const gate = Promise.withResolvers()
+  const write = view.enqueue(() => gate.promise)
+  const checkpoint = queue.drain('draft')
+  checkpoint.then = () => { throw Error('instrumented') }
+  const done = view.drain()
+  const next = queue.enqueue('draft', () => 42)
+  gate.resolve()
+  await write
+  assert.equal(await done, undefined)
+  assert.equal(await next, 42)
+})
+
+test('binding uses the chosen owner and returns its exact promises without needing inspection', async () => {
+  const submitted = Promise.resolve(7)
+  const checkpoint = Promise.resolve()
+  const operation = () => 7
+  const host = {
+    enqueue(key, run) {
+      assert.equal(this, host)
+      assert.equal(key, 'draft')
+      assert.equal(run, operation)
+      return submitted
+    },
+    drain(key) {
+      assert.equal(this, host)
+      assert.equal(key, 'draft')
+      return checkpoint
+    },
+  }
+  const { enqueue, drain } = bindQueue(host, 'draft')
+  assert.equal(enqueue(operation), submitted)
+  assert.equal(drain(), checkpoint)
+  assert.equal(await submitted, 7)
+})
+
+test('a view cannot bypass a replacement layer on a decorated queue', async () => {
+  const original = createKeyedQueue()
+  const calls = []
+  const decorated = {
+    ...original,
+    enqueue(key, run) {
+      calls.push(['submit', key])
+      return original.enqueue(key, run)
+    },
+    drain(key) {
+      calls.push(['checkpoint', key])
+      return original.drain(key)
+    },
+  }
+  const view = bindQueue(decorated, 1)
+  const write = view.enqueue(() => 42)
+  await view.drain()
+  assert.equal(await write, 42)
+  assert.deepEqual(calls, [['submit', 1], ['checkpoint', 1]])
 })
