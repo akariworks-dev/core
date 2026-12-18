@@ -77,7 +77,7 @@ const dir = 'packages/single-flight'
 const pkg = manifest(dir, '@akariworks/single-flight', product)
 assert.equal(pkg.author, 'AKARI Works (https://akariworks.dev/)')
 assert(pkg.keywords.includes('akariworks'))
-readme('README.md', ['assets/core-banner.svg', 'assets/single-flight-icon.svg', 'assets/queue-icon.svg', home, product, site + 'ai/', dir + '/README.md', home + 'queue/', 'packages/queue/README.md', 'assets/key-icon.svg', home + 'key/', 'packages/key/README.md', 'assets/subscription-icon.svg', home + 'subscription/', 'packages/subscription/README.md'])
+readme('README.md', ['assets/core-banner.svg', 'assets/single-flight-icon.svg', 'assets/queue-icon.svg', home, product, site + 'ai/', dir + '/README.md', home + 'queue/', 'packages/queue/README.md', 'assets/key-icon.svg', home + 'key/', 'packages/key/README.md', 'assets/subscription-icon.svg', home + 'subscription/', 'packages/subscription/README.md', 'assets/batch-icon.svg', home + 'batch/', 'packages/batch/README.md'])
 readme(dir + '/README.md', [
   raw + 'assets/single-flight.svg', home, product, product + '#api',
   site + 'ai/#singleflight-integration', github + '/tree/main/' + dir, github + '/blob/main/LICENSE',
@@ -103,6 +103,13 @@ assert.equal(subscription.author, pkg.author)
 assert(subscription.keywords.includes('akariworks'))
 readme('packages/subscription/README.md', [
   raw + 'assets/subscription.svg', home, subscription.homepage, subscription.homepage + '#api', github + '/tree/main/packages/subscription', github + '/blob/main/LICENSE',
+])
+
+const batch = manifest('packages/batch', '@akariworks/batch', home + 'batch/')
+assert.equal(batch.author, pkg.author)
+assert(batch.keywords.includes('akariworks'))
+readme('packages/batch/README.md', [
+  raw + 'assets/batch.svg', home, batch.homepage, batch.homepage + '#api', github + '/tree/main/packages/batch', github + '/blob/main/LICENSE',
 ])
 
 // Only request first-party pages, once per URL. PR checks never use the network.

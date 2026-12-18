@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs'
+import {globSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 async function get(url) {
@@ -8,11 +8,14 @@ async function get(url) {
 }
 console.log('| Package | Latest | JS (B) | Types (B) | README (B) | Archive (B) |')
 console.log('| --- | --- | --- | --- | --- | --- |')
-for(const slug of ['queue','single-flight','key','subscription']){
+for(const manifest of globSync('packages/*/package.json').sort()){
+  const pkg=JSON.parse(readFileSync(manifest))
+  if(pkg.private)continue
+  const slug=pkg.name.slice('@akariworks/'.length)
   const next=JSON.parse(readFileSync('artifacts/'+slug+'.json'))
   const registry='https://registry.npmjs.org/@akariworks/'+slug
   const response=await fetch(registry+'/latest',{signal:AbortSignal.timeout(20000)})
-  if(response.status===404 && slug==='subscription'){
+  if(response.status===404 && (slug==='subscription'||slug==='batch')){
     console.log('| '+[slug,'unpublished',next.javascript,next.declarations,next.readme,next.packed].join(' | ')+' |')
     continue
   }

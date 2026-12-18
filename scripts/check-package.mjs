@@ -29,6 +29,12 @@ check('subscription', {
   readme: 8192, declarations: 3072, packed: 7680, javascript: 8704, retention: 'check-subscription-retention.mjs',
 })
 
+check('batch', {
+  entries: ['index'], suites: ['batch', 'subscribe'], types: ['batch'],
+  examples: ['cart'], exampleCount: 4,
+  readme: 4096, declarations: 1536, packed: 4608, javascript: 4352, retention: 'check-batch-retention.mjs',
+})
+
 function check(slug, spec) {
   const dir = resolve('packages', slug)
   const manifest = JSON.parse(read(join(dir, 'package.json')))
@@ -95,7 +101,7 @@ function check(slug, spec) {
   cpSync(join('scripts', spec.retention), join(consumer, spec.retention))
   node('--expose-gc', spec.retention)
 
-  const types = spec.suites.map(name => name + '.types.ts')
+  const types = (spec.types ?? spec.suites).map(name => name + '.types.ts')
   for (const file of types) {
     let code = read(join(dir, 'test', file))
     for (const entry of spec.entries) {

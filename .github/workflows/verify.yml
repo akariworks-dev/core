@@ -10,6 +10,7 @@ on:
           - queue
           - key
           - subscription
+          - batch
           - single-flight
       version:
         description: Exact published version
